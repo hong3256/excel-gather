@@ -78,6 +78,8 @@ function route_(p) {
     case 'form':   return publicForm_(p.formId);
     case 'save':   return saveRows_(p);
     case 'check':  return checkToken_(p.formId, p.token);
+    case 'publicSubs': return publicSubs_(p.formId);
+    case 'deleteRow':  return deleteRow_(p.formId, p.subId, p.token, p.name);
 
     /* 관리자 (PIN 필요) */
     case 'adminForms':
@@ -200,14 +202,107 @@ function saveRows_(p) {
     }
     var start = Math.max(2, sh.getLastRow() + 1);
     var values = [];
+    var ids = [];
     for (var k = 0; k < clean.length; k++) {
-      values.push([Utilities.getUuid(), form.id, new Date(), token, JSON.stringify(clean[k])]);
+      var sid = Utilities.getUuid();
+      ids.push(sid);
+      values.push([sid, form.id, new Date(), token, JSON.stringify(clean[k])]);
     }
     sh.getRange(start, 1, values.length, SUB_HEAD.length).setValues(values);
-    return { saved: clean.length, token: token };
+    /* ids 를 함께 돌려주면 응답자 화면이 '이 기기에서 올린 행'을 알아보고
+       본인 확인 없이 바로 지울 수 있다. 예전 배포본처럼 ids 가 없어도
+       앱은 성명 확인 방식으로 계속 동작한다. */
+    return { saved: clean.length, token: token, ids: ids };
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ===== 응답자: 제출 목록 · 본인 행 삭제 =====
+ * 응답자 화면에 보여 줄 목록은 취합 기간 중에만, 그리고 시각·성명(또는 첫 칸 값)만 내보낸다.
+ * (전화번호 같은 나머지 칸은 응답자에게 보내지 않는다) */
+function publicSubs_(formId) {
+  var form = findForm_(formId);
+  if (!form) throw new Error('NO_FORM');
+  if (form.closed) throw new Error('CLOSED');
+  if (form.endMs && Date.now() > form.endMs) throw new Error('CLOSED');
+  var whoIdx = nameColIndex_(form.columns);
+  var out = subRows_(formId).map(function (s) {
+    return {
+      id: s.id,
+      at: s.at,
+      first: firstVal_(s.row),
+      who: whoIdx >= 0 ? String((s.row || [])[whoIdx] || '').trim() : ''
+    };
+  });
+  return { subs: out, count: out.length };
+}
+
+/* 본인이 올린 행 하나를 지운다.
+   · token : 그 제출을 보낼 때 앱이 들고 있던 값 — 이 기기에서 올린 행
+   · name  : 그 행의 성명(없으면 첫 칸 값)을 그대로 입력한 본인 확인 — 다른 기기에서 올린 행 */
+function deleteRow_(formId, subId, token, name) {
+  var form = findForm_(formId);
+  if (!form) throw new Error('NO_FORM');
+  if (form.closed) throw new Error('CLOSED');
+  if (form.endMs && Date.now() > form.endMs) throw new Error('CLOSED');
+  var id = String(subId || '');
+  if (!id) throw new Error('SUB_NOT_FOUND');
+  var tk = String(token || '');
+  var nm = normName_(name);
+  if (!tk && !nm) throw new Error('NEED_PROOF');
+  var whoIdx = nameColIndex_(form.columns);
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    var sh = subsSheet_();
+    var last = sh.getLastRow();
+    if (last < 2) throw new Error('SUB_NOT_FOUND');
+    var vals = sh.getRange(2, 1, last - 1, SUB_HEAD.length).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][0]) !== id) continue;
+      if (String(vals[i][1]) !== String(formId)) throw new Error('SUB_NOT_FOUND');
+      var ok = false;
+      if (tk) {
+        ok = String(vals[i][3] || '') === tk;
+      } else {
+        var data = [];
+        try { data = JSON.parse(String(vals[i][4] || '[]')); } catch (e) { data = []; }
+        var who = whoIdx >= 0 ? String(data[whoIdx] || '') : '';
+        ok = !!(nm && (normName_(who) === nm || normName_(firstVal_(data)) === nm));
+      }
+      /* 토큰이 틀리면 그 행이 있는지조차 알려 주지 않는다 */
+      if (!ok) throw new Error(tk ? 'SUB_NOT_FOUND' : 'SELF_CHECK_FAIL');
+      sh.deleteRow(i + 2);
+      return { deleted: id };
+    }
+    throw new Error('SUB_NOT_FOUND');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* 열 이름에 '성명'·'이름'이 들어간 칸을 본인 확인용으로 쓴다 */
+function nameColIndex_(cols) {
+  for (var i = 0; i < (cols || []).length; i++) {
+    var lb = String((cols[i] || {}).label || '');
+    if (lb.indexOf('성명') >= 0 || lb.indexOf('이름') >= 0 || /name/i.test(lb)) return i;
+  }
+  return -1;
+}
+
+function firstVal_(row) {
+  var out = '';
+  for (var i = 0; i < (row || []).length; i++) {
+    var v = String(row[i] === null || row[i] === undefined ? '' : row[i]).trim();
+    if (v) { out = v; break; }
+  }
+  return out.slice(0, 60);
+}
+
+function normName_(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/\s+/g, '').toLowerCase();
 }
 
 function checkToken_(formId, token) {

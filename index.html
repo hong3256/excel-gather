@@ -187,6 +187,19 @@ table.subs td .delx{border:none;background:var(--red-soft);color:var(--red);font
 .done .big{font-size:34px;line-height:1;}
 .done h3{font-size:18px;margin:10px 0 6px;}
 
+/* ---------- 응답자: 제출된 내역 ---------- */
+.minecard > h2{font-size:15px;}
+.srow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f7;}
+.srow:last-child{border-bottom:none;}
+.srow .st{font-size:11.5px;color:var(--ink-soft);white-space:nowrap;min-width:64px;}
+.srow .sv{flex:1;min-width:0;overflow:hidden;}
+.srow .sv b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.srow .sv .sub{font-size:12px;color:var(--ink-soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.srow .btn{padding:7px 10px;min-height:36px;font-size:13px;border-radius:9px;flex:0 0 auto;}
+.badgeown{font-size:11px;font-weight:900;padding:3px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue-deep);margin-left:5px;}
+.srow .badgeown{vertical-align:middle;}
+#mineList{max-height:330px;overflow:auto;}
+
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:6px;margin-bottom:14px;background:#eef1f5;padding:4px;border-radius:12px;}
 .tab{flex:1;border:none;background:transparent;padding:10px 6px;border-radius:9px;font-size:13.5px;font-weight:800;color:var(--ink-soft);}
@@ -403,6 +416,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   <section id="viewRespond" hidden>
     <div class="card rhead" id="respondHead"></div>
     <div id="respondBody"></div>
+    <div id="mineBox"></div>
   </section>
 </main>
 
@@ -435,6 +449,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     url: 'eg:url',
     forms: 'eg:forms',
     subs: 'eg:subs:',
+    mine: 'eg:mine:',        /* 이 기기에서 올린 제출(subId·token) 기록 */
     tpl: 'eg:tpl:',
     authed: 'eg:authed',
     local: 'eg:local'        /* 관리자가 주소를 지워 로컬 모드를 골랐을 때 */
@@ -472,6 +487,17 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   }
   function uid() {
     return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  /* 제출 식별 토큰 — 이 기기에서 올린 행을 알아보고 본인 확인 없이 지울 때 쓴다.
+     남의 행을 지울 수 없도록 추측하기 어려운 값으로 만든다. */
+  function subToken() {
+    var s = '';
+    try {
+      var a = new Uint8Array(12);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) { s = ''; }
+    return s ? 's' + s : uid();
   }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -780,7 +806,14 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)
     }, timeoutMs || 45000).catch(function (err) {
-      /* CORS·리다이렉트 때문에 응답을 못 읽는 환경: 전송만 하고 결과는 따로 확인한다 */
+      /* CORS·리다이렉트 때문에 응답을 못 읽는 환경: 전송만 하고 결과는 따로 확인한다.
+         다만 서버가 돌려준 오류(PIN 불일치·성명 불일치 등)는 그대로 보여 줘야 하므로
+         전송 자체가 실패한 경우에만 다시 보낸다. */
+      var nm = String((err && err.name) || '');
+      var m = String((err && err.message) || err || '');
+      var networkish = nm === 'TypeError' || nm === 'AbortError' ||
+        /NETWORK|Failed to fetch|Load failed|NetworkError|Network request failed/i.test(m);
+      if (!networkish) throw err;
       return fetch(state.serverUrl, {
         method: 'POST', mode: 'no-cors', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -800,6 +833,10 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     if (m === 'NETWORK') return '서버에 연결하지 못했습니다.';
     if (m === 'BAD_JSON') return '서버 응답을 읽지 못했습니다. (배포 권한: 모든 사용자)';
     if (m === 'NO_IDB' || m === 'READ') return '파일을 읽지 못했습니다. 다시 시도해 주세요.';
+    if (m === 'SELF_CHECK_FAIL') return '성명이 일치하지 않습니다. 내가 올린 내역인지 확인해 주세요.';
+    if (m === 'SUB_NOT_FOUND') return '이미 지워졌거나 찾을 수 없는 내역입니다.';
+    if (m === 'NEED_PROOF') return '본인 확인 값이 없습니다.';
+    if (m.indexOf('알 수 없는 요청') >= 0) return '서버(Apps Script)가 새 기능으로 아직 바뀌지 않았습니다. Code.gs를 다시 배포해 주세요.';
     return m || '문제가 생겼습니다.';
   }
 
@@ -2019,6 +2056,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         state.pin = v;
         state.authed = true;
         ssSet(K.authed, '1');
+        lsSet(K.pin, v);   /* 응답자 화면에서도 같은 비밀번호로 바로 삭제할 수 있게 */
         state.forms = ((d && d.forms) || []).map(normForm);
         done();
         show('viewAdmin');
@@ -2320,7 +2358,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     var btn = $('#btnSubmit');
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span> 보내는 중…';
-    var token = uid();
+    var token = subToken();
 
     var p = isServerMode()
       ? apiPost({ action: 'save', formId: form.id, rows: got.rows, token: token })
@@ -2336,20 +2374,28 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       : Promise.resolve().then(function () {
         if (!canSubmit(form)) throw new Error(form.closed ? 'CLOSED' : 'CLOSED');
         var list = localSubs(form.id);
+        var ids = [];
         got.rows.forEach(function (r) {
-          list.push({ id: uid(), at: Date.now(), token: token, row: r });
+          var sid = uid();
+          ids.push(sid);
+          list.push({ id: sid, at: Date.now(), token: token, row: r });
         });
         localSubsSave(form.id, list);
-        return { saved: got.rows.length };
+        return { saved: got.rows.length, token: token, ids: ids };
       });
 
     p.then(function (r) {
       var n = (r && r.saved) || got.rows.length;
+      var ids = (r && isArr(r.ids)) ? r.ids.map(function (x) { return String(x); }) : [];
+      /* 이 기기에서 올린 행을 나중에 알아볼 수 있도록 토큰·행 id 를 남긴다 */
+      mineAdd(form.id, { token: token, at: Date.now(), n: n, ids: ids });
       $('#respondBody').innerHTML = '<div class="card done">' +
         '<div class="big">✅</div><h3>제출 완료</h3>' +
         '<p class="hint">' + n + '개 행을 보냈습니다. 감사합니다!</p>' +
+        '<p class="hint" style="margin:0 0 6px;">잘못 올렸으면 아래 <b>제출된 내역</b>에서 삭제하고 다시 제출할 수 있습니다.</p>' +
         '<button class="btn" id="btnAgain" style="margin-top:8px;">추가로 제출하기</button></div>';
       $('#btnAgain').addEventListener('click', function () { renderRespondForm(form); });
+      renderMine(form);
     }).catch(function (e) {
       btn.disabled = false;
       btn.textContent = '제출하기';
@@ -2357,8 +2403,207 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     });
   }
 
+  /* =========================================================
+   *  응답자 — 제출된 내역 · 본인이 올린 행 삭제
+   *   · 이 기기에서 올린 행: localStorage 에 남긴 토큰으로 알아보고 바로 삭제
+   *   · 다른 기기에서 올린 행: 그 행의 성명(없으면 첫 칸 값)을 한 번 더 확인하고 삭제
+   *   · 관리자로 PIN 인증한 상태: 확인 입력 없이 바로 삭제
+   * =======================================================*/
+  function mineList(formId) {
+    var arr = [];
+    try { arr = JSON.parse(lsGet(K.mine + formId, '[]')); } catch (e) { arr = []; }
+    return isArr(arr) ? arr : [];
+  }
+  function mineSave(formId, list) { lsSet(K.mine + formId, JSON.stringify(list || [])); }
+  function mineAdd(formId, entry) {
+    var list = mineList(formId);
+    list.push(entry);
+    mineSave(formId, list);
+  }
+  /* 이 기기에서 올린 행(subId) → 그때 쓴 제출 토큰 */
+  function mineTokens(formId) {
+    var map = {};
+    mineList(formId).forEach(function (e) {
+      (e.ids || []).forEach(function (sid) { if (sid) map[String(sid)] = String(e.token || ''); });
+    });
+    return map;
+  }
+  function mineDrop(formId, sid) {
+    var keep = [];
+    mineList(formId).forEach(function (e) {
+      if (isArr(e.ids) && e.ids.length) {
+        e.ids = e.ids.filter(function (x) { return String(x) !== String(sid); });
+        if (!e.ids.length) return;
+      }
+      keep.push(e);
+    });
+    mineSave(formId, keep);
+  }
+
+  function firstCell(row) {
+    var out = '';
+    (row || []).forEach(function (v) {
+      if (out) return;
+      var t = String(v === null || v === undefined ? '' : v).trim();
+      if (t) out = t;
+    });
+    return out;
+  }
+
+  /* 제출 목록 — 서버는 시각·성명·첫 칸 값만 돌려준다 */
+  function publicSubs(form) {
+    if (!isServerMode()) {
+      return Promise.resolve().then(function () {
+        return localSubs(form.id).map(function (s) {
+          return { id: s.id, at: s.at, first: firstCell(s.row), who: '' };
+        });
+      });
+    }
+    return apiGet({ action: 'publicSubs', formId: form.id }, 25000).then(function (d) {
+      return ((d && d.subs) || []).map(function (s) {
+        return { id: String(s.id || ''), at: Number(s.at) || 0, first: String(s.first || ''), who: String(s.who || '') };
+      });
+    });
+  }
+
+  var mineBusy = false;
+  function renderMine(form) {
+    var box = $('#mineBox');
+    if (!box) return;
+    if (!form || !canSubmit(form)) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="card minecard">' +
+      '<h2><span class="num">🗂</span> 제출된 내역 <span class="muted" id="mineCount" style="font-weight:700;font-size:12.5px;">…</span></h2>' +
+      '<p class="hint" style="margin-bottom:8px;">잘못 올렸으면 <b>삭제</b>하고 다시 제출하세요. ' +
+      '이 기기에서 올린 내역은 바로 지울 수 있고, 다른 곳에서 올린 내역은 <b>성명</b>을 한 번 더 확인합니다.</p>' +
+      '<div id="mineList"><p class="hint" style="margin:0;">불러오는 중…</p></div></div>';
+    var holder = $('#mineList', box);
+    publicSubs(form).then(function (subs) {
+      var mine = mineTokens(form.id);
+      var cnt = $('#mineCount');
+      if (!subs.length) {
+        if (cnt) cnt.textContent = '0행';
+        holder.innerHTML = '<p class="hint" style="margin:0;">아직 올라온 내역이 없습니다.</p>';
+        return;
+      }
+      if (cnt) cnt.textContent = subs.length + '행';
+      holder.innerHTML = subs.map(function (s) {
+        var own = !!mine[s.id];
+        var who = (s.who || s.first || '').trim();
+        var sub = (s.first && s.first !== who) ? s.first : '';
+        return '<div class="srow">' +
+          '<span class="st">' + esc(fmtShort(s.at)) + '</span>' +
+          '<span class="sv"><b>' + esc(who || '(내용 없음)') + (own ? '<span class="badgeown">내 기기</span>' : '') + '</b>' +
+          (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</span>' +
+          '<button type="button" class="btn danger" data-delsub="' + esc(s.id) + '" data-who="' + esc(who) + '">삭제</button>' +
+          '</div>';
+      }).join('');
+    }).catch(function (e) {
+      var msg = errMsg(e);
+      /* 서버가 아직 새 기능으로 배포되지 않은 경우 — 응답자에게는 쉬운 말로 */
+      if (!state.authed && String((e && e.message) || '').indexOf('알 수 없는 요청') >= 0) {
+        msg = '제출된 내역을 불러오지 못했습니다. 담당자에게 알려 주세요.';
+      }
+      holder.innerHTML = '<p class="hint" style="margin:0;color:#b3261e;">' + esc(msg) + '</p>';
+    });
+  }
+
+  function finishDelete(form, sid, promise) {
+    mineBusy = true;
+    promise.then(function (r) {
+      mineBusy = false;
+      if (r && r.unverified) { toast('삭제 요청을 보냈습니다. 잠시 뒤 새로고침해 확인해 주세요.'); renderMine(form); return; }
+      mineDrop(form.id, sid);
+      toast('삭제했습니다.');
+      renderMine(form);
+    }).catch(function (e) {
+      mineBusy = false;
+      if (String((e && e.message) || e) === 'SUB_NOT_FOUND') {
+        mineDrop(form.id, sid);
+        toast('이미 삭제된 내역입니다. 목록을 새로 고쳤습니다.');
+        renderMine(form);
+        return;
+      }
+      toast('삭제 실패: ' + errMsg(e), true);
+    });
+  }
+
+  function deleteOwnRow(form, sid, proof) {
+    var p = proof || {};
+    if (isServerMode()) {
+      if (p.pin) return apiPost({ action: 'adminDeleteSub', pin: p.pin, formId: form.id, subId: sid });
+      return apiPost({ action: 'deleteRow', formId: form.id, subId: sid, token: p.token || '', name: p.name || '' });
+    }
+    return Promise.resolve().then(function () {
+      localSubsSave(form.id, localSubs(form.id).filter(function (s) { return s.id !== sid; }));
+      return { deleted: sid };
+    });
+  }
+
+  /* 삭제 요청 — 어떤 확인을 거칠지 고른다 */
+  function requestSubDelete(form, sid, who) {
+    if (mineBusy) { toast('삭제 중입니다. 잠시만 기다려 주세요.', true); return; }
+    var mine = mineTokens(form.id);
+    var token = mine[sid] || '';
+    var label = who ? '‘<b>' + esc(who) + '</b>’ ' : '';
+
+    /* 관리자(PIN 인증) — 확인 입력 없이 바로 */
+    if (state.authed && state.pin) {
+      confirmBox('행 삭제', label + '제출 행을 지울까요? 되돌릴 수 없습니다.', '삭제').then(function (ok) {
+        if (ok) finishDelete(form, sid, deleteOwnRow(form, sid, { pin: state.pin }));
+      });
+      return;
+    }
+    /* 이 기기에서 올린 행 — 간단한 확인만 */
+    if (token || !isServerMode()) {
+      confirmBox('내 제출 삭제', label + '이 기기에서 올린 내역입니다. 지울까요?<br>지운 뒤 다시 제출할 수 있습니다.', '삭제').then(function (ok) {
+        if (ok) finishDelete(form, sid, deleteOwnRow(form, sid, { token: token }));
+      });
+      return;
+    }
+    /* 다른 기기에서 올린 행 — 성명 확인 */
+    askNameAndDelete(form, sid, who);
+  }
+
+  function askNameAndDelete(form, sid, who) {
+    openModal({
+      title: '본인 확인 후 삭제',
+      body: '<p>' + (who ? '‘<b>' + esc(who) + '</b>’ ' : '') + '행을 지우려면 그 행의 <b>성명</b>(성명 칸이 없으면 첫 칸 값)을 그대로 입력해 주세요.</p>' +
+        '<div class="field"><label for="mWho">성명</label>' +
+        '<input class="input" id="mWho" type="text" autocomplete="off" placeholder="예) 홍길동"></div>' +
+        '<p class="hint" style="margin:0;color:#b3261e;" id="mWhoErr"></p>',
+      actions: [
+        { label: '취소' },
+        {
+          label: '삭제', cls: 'danger', onClick: function (b) {
+            var nm = $('#mWho') ? String($('#mWho').value || '').trim() : '';
+            var errEl = $('#mWhoErr');
+            if (!nm) { if (errEl) errEl.textContent = '성명을 입력해 주세요.'; return false; }
+            if (mineBusy) return false;
+            b.disabled = true;
+            b.textContent = '지우는 중…';
+            var p = deleteOwnRow(form, sid, { name: nm });
+            mineBusy = true;
+            p.then(function () { mineBusy = false; closeModal(); finishDelete(form, sid, p); },
+              function (e) {
+                mineBusy = false;
+                b.disabled = false;
+                b.textContent = '삭제';
+                if (errEl) errEl.textContent = errMsg(e);
+              });
+            return false;
+          }
+        }
+      ]
+    });
+  }
+
   function loadRespond(formId) {
     state.mode = 'respond';
+    /* 이 브라우저에 관리자 로그인이 남아 있으면 응답자 화면에서도 확인 입력 없이 삭제한다 */
+    if (!state.authed && ssGet(K.authed) === '1') {
+      state.authed = true;
+      state.pin = state.pin || lsGet(K.pin, CONFIG.defaultPin);
+    }
     var p = isServerMode()
       ? apiGet({ action: 'form', formId: formId }, 25000)
       : Promise.resolve().then(function () {
@@ -2372,13 +2617,14 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       show('viewRespond');
       renderRespondHead(form);
       renderRespondForm(form);
+      renderMine(form);
       if (state.timer) clearInterval(state.timer);
       state.timer = setInterval(function () {
         var now = Date.now();
         var el = $('#cdText');
         if (el) {
           var left = 0;
-          if (!canSubmit(form, now)) { renderRespondHead(form); renderRespondForm(form); return; }
+          if (!canSubmit(form, now)) { renderRespondHead(form); renderRespondForm(form); renderMine(form); return; }
           if (form.endMs) left = form.endMs - now;
           else if (form.startMs) left = form.startMs - now;
           if (left > 0) el.textContent = (now < form.startMs ? '시작까지 ' : '마감까지 ') + leftText(left);
@@ -2481,6 +2727,13 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       if (!b) return;
       var tr = b.closest('tr');
       if (tr) deleteSub(tr.getAttribute('data-sid'));
+    });
+
+    /* 응답자: 제출된 내역에서 본인 행 삭제 */
+    $('#mineBox').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-delsub]') : null;
+      if (!b || !state.curForm) return;
+      requestSubDelete(state.curForm, b.getAttribute('data-delsub'), b.getAttribute('data-who') || '');
     });
 
     /* 새 취합 */
@@ -2659,7 +2912,13 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     columnsFromRow: columnsFromRow,
     b64ToAb: b64ToAb,
     abToB64: abToB64,
-    inferColumn: inferColumn
+    inferColumn: inferColumn,
+    mineList: mineList,
+    mineSave: mineSave,
+    mineTokens: mineTokens,
+    publicSubs: publicSubs,
+    renderMine: renderMine,
+    requestSubDelete: requestSubDelete
   };
 })();
 </script>
