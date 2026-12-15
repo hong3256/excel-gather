@@ -575,6 +575,11 @@ function timeMs_(v) {
 /* ===== 최초 준비 (에디터에서 한 번 실행) ===== */
 function setup() {
   var ss = ss_();
+  /* 시트 시간대를 스크립트와 같게 맞춰 제출 시각이 한국 시간으로 보이게 한다 */
+  try {
+    ss.setSpreadsheetTimeZone(Session.getScriptTimeZone());
+    ss.setSpreadsheetLocale('ko_KR');
+  } catch (e) { }
   var forms = formsSheet_();
   var subs = subsSheet_();
   var cfg = configSheet_();
@@ -586,6 +591,18 @@ function setup() {
     ['createdAt', new Date()],
     ['folderName', folder.getName()]
   ]);
+  /* 새로 만든 시트에 남아 있는 빈 기본 탭(시트1/Sheet1)은 정리한다 */
+  try {
+    var sheets = ss.getSheets();
+    if (sheets.length > 1) {
+      for (var i = 0; i < sheets.length; i++) {
+        var nm = sheets[i].getName();
+        if (/^(시트|Sheet)\d*$/.test(nm) && sheets[i].getLastRow() === 0) {
+          ss.deleteSheet(sheets[i]);
+        }
+      }
+    }
+  } catch (e) { }
   Logger.log('시트: ' + ss.getName() + ' / ' + ss.getUrl());
   Logger.log('탭: ' + forms.getName() + ', ' + subs.getName() + ', ' + cfg.getName());
   Logger.log('원본 양식 폴더: ' + folder.getName() + ' / ' + folder.getId());
