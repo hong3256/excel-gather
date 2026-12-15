@@ -152,17 +152,6 @@ table.extable td.exnum,table.extable th.exnum{color:#a08a4f;font-weight:800;back
 .optrow input[type=text]{flex:1 1 180px;min-width:120px;}
 .optrow .exhint{flex:1 1 100%;font-size:11.5px;color:var(--ink-soft);}
 
-/* ---------- 표 붙여넣기 ---------- */
-.pastebox{
-  border:2px dashed #c8d3e2;border-radius:12px;background:#fbfcfe;padding:10px;min-height:110px;max-height:280px;
-  overflow:auto;font-size:13px;
-}
-.pastebox:focus{outline:none;border-color:var(--blue);background:#fff;}
-.pastebox table{width:100%;border-collapse:collapse;font-size:12.5px;}
-.pastebox th,.pastebox td{border:1px solid #dfe6ef;padding:5px 7px;vertical-align:top;}
-.pastebox th{background:#f1f5fa;}
-.pastebox .ph{color:#9aa3b0;font-size:13px;}
-
 /* ---------- form cards (list) ---------- */
 .formcard{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px;background:#fff;}
 .formcard .fh{display:flex;align-items:flex-start;gap:8px;}
@@ -301,25 +290,6 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         </label>
         <div id="parseInfo"></div>
 
-        <!-- 엑셀 파일이 없을 때: 표를 복사해 붙여넣기 -->
-        <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
-          <h3 style="font-size:14.5px;display:flex;align-items:center;gap:7px;margin-bottom:6px;">📋 엑셀 없이 — 표를 복사해서 붙여넣기</h3>
-          <p class="hint">한글·공문·웹페이지·엑셀에서 <b>표를 그대로 복사(Ctrl+C)</b>해 아래 칸에 붙여넣으면, 그것으로 엑셀 양식을 만들어 같은 방식으로 취합합니다. 첫 줄은 머리글, 그 아래 줄은 예시로 잡힙니다.</p>
-          <div class="field">
-            <label for="inpPasteTitle">취합 제목 <span class="muted">(비우면 붙여넣은 표의 첫 줄/파일 이름 사용)</span></label>
-            <input class="input" id="inpPasteTitle" type="text" placeholder="예) 2027 상반기 교육공무직 연수 대상자 추천">
-          </div>
-          <div class="field">
-            <label for="pasteArea">표 붙여넣기 (여기를 눌러 Ctrl+V)</label>
-            <div id="pasteArea" class="pastebox" contenteditable="true" spellcheck="false" data-ph="여기에 표를 붙여넣으세요"><span class="ph">여기에 표를 붙여넣으세요 · 표 대신 줄바꿈·탭으로 된 글자도 됩니다</span></div>
-          </div>
-          <div class="field">
-            <label for="inpPasteNotes">작성요령 <span class="muted">(선택 · 비우면 붙여넣은 표 아래 긴 안내 줄을 자동으로 사용)</span></label>
-            <textarea class="input" id="inpPasteNotes" placeholder="※ 작성요령&#10;가. ...&#10;나. ..."></textarea>
-          </div>
-          <button class="btn primary block" id="btnPasteBuild">이 표로 양식 만들기</button>
-          <p class="hint" id="pasteState" style="margin:8px 0 0;"></p>
-        </div>
       </div>
 
       <div class="card" id="setupCard" hidden>
@@ -734,7 +704,6 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     curSubs: [],
     mode: 'admin',           /* admin | respond */
     pending: null,           /* 새 취합 만들기 진행 상태 */
-    paste: null,             /* 붙여넣은 표(html/text) */
     subsLoading: false,
     timer: null
   };
@@ -1060,246 +1029,6 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   /* 확장자를 뺀 파일 이름 — 제목 행이 없는 양식에서 제목 대신 쓴다 */
   function baseName(name) {
     return String(name || '').replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim();
-  }
-
-  /* =========================================================
-   *  표 붙여넣기 → 엑셀 양식 만들기
-   *  (한글·공문·웹·엑셀에서 복사한 표를 .xlsx 템플릿으로 바꿔 올린 것과 같게 다룬다)
-   * =======================================================*/
-  function cleanCellText(t) {
-    return String(t === null || t === undefined ? '' : t)
-      .replace(/[\u00a0\t]+/g, ' ')
-      .replace(/[ ]{2,}/g, ' ')
-      .replace(/\s*\n\s*/g, ' ')
-      .trim();
-  }
-
-  /* 붙여넣은 HTML 의 <table> → 2차원 배열 (rowspan/colspan 단순 처리) */
-  function matrixFromHtml(html) {
-    var doc = null;
-    try { doc = new DOMParser().parseFromString(String(html || ''), 'text/html'); } catch (e) { return null; }
-    if (!doc) return null;
-    var table = doc.querySelector('table');
-    if (!table) return null;
-    var trs = table.querySelectorAll('tr');
-    if (!trs.length) return null;
-    var out = [];
-    Array.prototype.forEach.call(trs, function (tr, r) {
-      if (!out[r]) out[r] = [];
-      var c = 0;
-      Array.prototype.forEach.call(tr.children, function (cell) {
-        var tag = String(cell.tagName || '').toUpperCase();
-        if (tag !== 'TD' && tag !== 'TH') return;
-        while (out[r][c] !== undefined) c++;
-        var text = cleanCellText(cell.textContent || '');
-        var cs = Math.max(1, parseInt(cell.getAttribute('colspan'), 10) || 1);
-        var rs = Math.max(1, parseInt(cell.getAttribute('rowspan'), 10) || 1);
-        for (var dr = 0; dr < rs; dr++) {
-          for (var dc = 0; dc < cs; dc++) {
-            var rr = r + dr, cc = c + dc;
-            if (!out[rr]) out[rr] = [];
-            out[rr][cc] = (dr === 0 && dc === 0) ? text : '';
-          }
-        }
-        c += cs;
-      });
-    });
-    return out;
-  }
-
-  /* 탭·줄바꿈으로 된 글자 → 2차원 배열 (탭이 없으면 공백 2칸 이상을 칸 경계로) */
-  function matrixFromText(text) {
-    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
-    var out = [];
-    lines.forEach(function (ln) {
-      if (!ln.trim()) { out.push(['']); return; }
-      var cells = ln.indexOf('\t') >= 0 ? ln.split('\t') : ln.split(/\s{2,}/);
-      out.push(cells.map(cleanCellText));
-    });
-    return out;
-  }
-
-  function trimMatrix(rows) {
-    var r0 = 0, r1 = rows.length - 1;
-    while (r0 <= r1 && !rows[r0].some(function (v) { return String(v || '').trim(); })) r0++;
-    while (r1 >= r0 && !rows[r1].some(function (v) { return String(v || '').trim(); })) r1--;
-    if (r0 > r1) return [];
-    var cut = rows.slice(r0, r1 + 1);
-    return cut.map(function (r) { return r.map(function (v) { return String(v === null || v === undefined ? '' : v); }); });
-  }
-
-  function nonEmptyCells(row) {
-    var n = 0;
-    (row || []).forEach(function (v) { if (String(v || '').trim()) n++; });
-    return n;
-  }
-
-  /* 붙여넣은 내용 → { title, header: [...], body: [[...]], notes: '...' } */
-  function splitPasted(rows) {
-    rows = trimMatrix(rows || []);
-    if (!rows.length) return null;
-    var title = '', i = 0;
-    /* 맨 위 한 칸짜리 줄은 제목으로 본다 */
-    while (i < rows.length && nonEmptyCells(rows[i]) <= 1) {
-      if (String(rows[i][0] || '').trim()) { title = String(rows[i][0]).trim(); i++; break; }
-      i++;
-    }
-    var body = rows.slice(i);
-    /* 표의 끝: 마지막으로 칸이 2개 이상인 줄까지. 그 뒤 한 칸짜리 긴 줄은 작성요령으로 */
-    var last = -1;
-    for (var r = 0; r < body.length; r++) if (nonEmptyCells(body[r]) >= 2) last = r;
-    var notesRows = last >= 0 ? body.slice(last + 1) : [];
-    var tableRows = last >= 0 ? body.slice(0, last + 1) : body;
-    var notes = [];
-    notesRows.forEach(function (row) {
-      var line = row.map(function (v) { return String(v || '').trim(); }).filter(function (v) { return v; }).join('  ');
-      if (line) notes.push(line);
-    });
-    if (!tableRows.length) return null;
-    return { title: title, table: tableRows, notes: notes.join('\n') };
-  }
-
-  function cloneStyle(st) {
-    if (!st) return null;
-    try { return JSON.parse(JSON.stringify(st)); } catch (e) { return null; }
-  }
-
-  /* 표 데이터로 깔끔한 .xlsx 양식 버퍼 만들기 (제목 병합 · 머리글 회색·굵게 · 열 너비 자동) */
-  function buildPasteTemplate(spec, title, notesOverride) {
-    var wb = new ExcelJS.Workbook();
-    var ws = wb.addWorksheet('취합');
-    var table = spec.table || [];
-    var ncols = 1;
-    table.forEach(function (r) { ncols = Math.max(ncols, r.length); });
-    var nrows = table.length;
-    var thin = { style: 'thin', color: { argb: 'FFD5DDE8' } };
-    var border = { top: thin, left: thin, bottom: thin, right: thin };
-    var rowIdx = 1;
-
-    /* 제목 */
-    var titleText = String(title || spec.title || '').trim();
-    if (titleText) {
-      var tr = ws.getRow(rowIdx);
-      tr.getCell(1).value = titleText;
-      tr.getCell(1).font = { bold: true, size: 15 };
-      tr.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
-      tr.height = 30;
-      if (ncols > 1) ws.mergeCells(rowIdx, 1, rowIdx, ncols);
-      rowIdx += 2;   /* 제목 뒤 한 줄 띄기 */
-    }
-
-    /* 표 */
-    var headRow = rowIdx;
-    for (var r = 0; r < nrows; r++) {
-      var row = ws.getRow(headRow + r);
-      for (var c = 0; c < ncols; c++) {
-        var cell = row.getCell(c + 1);
-        var v = table[r][c];
-        cell.value = (v === null || v === undefined || String(v).trim() === '') ? null : String(v).trim();
-        cell.alignment = { vertical: 'middle', wrapText: true };
-        cell.border = border;
-        if (r === 0) {
-          cell.font = { bold: true };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F5F9' } };
-          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-        }
-      }
-      row.height = r === 0 ? 26 : undefined;
-    }
-
-    /* 열 너비: 내용 길이에 맞춰 자동 (너무 넓지 않게) */
-    for (var w = 0; w < ncols; w++) {
-      var len = 6;
-      for (var rr = 0; rr < nrows; rr++) {
-        var s = String((table[rr] || [])[w] || '');
-        var width = 0;
-        for (var k = 0; k < s.length; k++) width += (s.charCodeAt(k) > 127 ? 2 : 1);
-        len = Math.max(len, Math.min(width + 3, 46));
-      }
-      ws.getColumn(w + 1).width = len;
-    }
-
-    /* 표 아래 작성요령 */
-    var notes = String(notesOverride || '').trim() || String(spec.notes || '').trim();
-    if (notes) {
-      var nr = headRow + nrows + 1;
-      notes.split(/\n/).forEach(function (line) {
-        var t = String(line || '').trim();
-        if (!t) { nr++; return; }
-        var row2 = ws.getRow(nr);
-        row2.getCell(1).value = t;
-        row2.getCell(1).alignment = { vertical: 'top', wrapText: true };
-        if (ncols > 1) ws.mergeCells(nr, 1, nr, ncols);
-        nr++;
-      });
-    }
-
-    return wb.xlsx.writeBuffer();
-  }
-
-  /* 붙여넣은 내용 읽어 보기 */
-  function refreshPasteState() {
-    var p = state.paste || {};
-    var area = $('#pasteArea');
-    var rows = matrixFromHtml(p.html);
-    if (!rows || !trimMatrix(rows).length) rows = matrixFromText(p.text || (area ? area.innerText : ''));
-    var spec = splitPasted(rows);
-    var box = $('#pasteState');
-    if (!spec) { if (box) box.textContent = ''; return; }
-    var cols = 0;
-    spec.table.forEach(function (r) { cols = Math.max(cols, r.length); });
-    if (box) {
-      box.innerHTML = '✅ ' + spec.table.length + '줄 × ' + cols + '칸을 읽었습니다.' +
-        (spec.notes ? ' (아래 안내 ' + spec.notes.split('\n').length + '줄도 함께)' : '') +
-        ' — <b>이 표로 양식 만들기</b>를 누르세요.';
-    }
-    if (spec.title && $('#inpPasteTitle') && !$('#inpPasteTitle').value) $('#inpPasteTitle').value = spec.title;
-  }
-
-  function buildFromPaste() {
-    var p = state.paste || {};
-    var area = $('#pasteArea');
-    var rows = matrixFromHtml(p.html);
-    if (!rows || !trimMatrix(rows).length) rows = matrixFromText(p.text || (area ? area.innerText : ''));
-    var spec = splitPasted(rows);
-    if (!spec) { toast('붙여넣은 표를 읽지 못했습니다. 표를 다시 복사해 붙여넣어 주세요.', true); return; }
-    var titleIn = $('#inpPasteTitle') ? $('#inpPasteTitle').value.trim() : '';
-    var title = titleIn || spec.title || '붙여넣은 표';
-    var notesIn = $('#inpPasteNotes') ? $('#inpPasteNotes').value.trim() : '';
-    var notes = notesIn || spec.notes || '';
-    var btn = $('#btnPasteBuild');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spin"></span> 양식 만드는 중…';
-    buildPasteTemplate(spec, title, notes).then(function (buf) {
-      return parseWorkbook(buf).then(function (parsed) {
-        if (!parsed.sheets.length) throw new Error('시트를 만들지 못했습니다.');
-        state.pending = {
-          fileName: safeName(title) + '.xlsx',
-          ab: buf,
-          parsed: parsed,
-          sheetIndex: 0,
-          manual: false,
-          descTouched: !!(notesIn && notesIn !== spec.notes)
-        };
-        $('#inpTitle').value = '';
-        $('#inpDesc').value = '';
-        $('#inpStart').value = '';
-        $('#inpEnd').value = '';
-        applyDetect();
-        if (titleIn) $('#inpTitle').value = titleIn;
-        if (notesIn) $('#inpDesc').value = notesIn;
-        $('#parseInfo').innerHTML = '<p class="hint" style="margin-top:10px;color:var(--green);font-weight:800;">✅ 붙여넣은 표로 양식을 만들었습니다. 아래에서 확인·수정하세요.</p>';
-        if ($('#pasteState')) $('#pasteState').innerHTML = '✅ 양식을 만들었습니다.';
-        btn.disabled = false;
-        btn.textContent = '이 표로 양식 만들기';
-        try { $('#setupCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
-        toast('양식을 만들었습니다. 아래에서 확인해 주세요.');
-      });
-    }).catch(function (e) {
-      btn.disabled = false;
-      btn.textContent = '이 표로 양식 만들기';
-      toast('양식 만들기 실패: ' + errMsg(e), true);
-    });
   }
 
   /* =========================================================
@@ -2876,32 +2605,6 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       renderExEdit();
     });
 
-    /* 표 복사·붙여넣기 */
-    var parea = $('#pasteArea');
-    if (parea) {
-      parea.addEventListener('paste', function (ev) {
-        state.paste = { html: '', text: '' };
-        var ph0 = parea.querySelector('.ph');
-        if (ph0) ph0.remove();
-        try {
-          var cd = ev.clipboardData || window.clipboardData;
-          if (cd) {
-            state.paste.html = cd.getData('text/html') || '';
-            state.paste.text = cd.getData('text/plain') || '';
-          }
-        } catch (e) { }
-        setTimeout(refreshPasteState, 40);
-      });
-      parea.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' && !ev.shiftKey) return;   /* 줄바꿈 허용 */
-      });
-      parea.addEventListener('input', function () {
-        state.paste = null;
-        var ph = parea.querySelector('.ph');
-        if (ph && String(parea.textContent || '').trim()) ph.remove();
-      });
-    }
-    $('#btnPasteBuild').addEventListener('click', buildFromPaste);
     $('#btnCreate').addEventListener('click', createForm);
 
     /* 설정 */
@@ -2956,10 +2659,6 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     columnsFromRow: columnsFromRow,
     b64ToAb: b64ToAb,
     abToB64: abToB64,
-    matrixFromHtml: matrixFromHtml,
-    matrixFromText: matrixFromText,
-    splitPasted: splitPasted,
-    buildPasteTemplate: buildPasteTemplate,
     inferColumn: inferColumn
   };
 })();
