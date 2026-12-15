@@ -370,9 +370,9 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   var CONFIG = {
     appName: '엑셀 서식 취합',
     defaultPin: '0629',
-    /* Apps Script 배포 후 주소를 여기에 넣으면 ?form= 링크만으로도 서버에 연결됩니다.
-       (설정 화면에서 저장한 주소가 있으면 그 주소가 우선입니다.) */
-    serverUrl: '',
+    /* 기본 Apps Script 주소. 저장된 주소가 없으면 이 주소로 바로 서버에 연결됩니다.
+       (링크의 ?s= 값 → 이 브라우저에 저장한 주소 → 이 기본값 순서로 우선합니다.) */
+    serverUrl: 'https://script.google.com/macros/s/AKfycbxeQmqAtFGWh9qzwd9TcAgu5bgawS30Xkvm4plPaMYaWVc_frD91fTALfQQwwaiP-K05Q/exec',
     maxRows: 100
   };
 
