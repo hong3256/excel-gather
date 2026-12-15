@@ -193,7 +193,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       </div>
       <button class="btn primary block" id="btnLogin">들어가기</button>
       <p class="hint" id="loginErr" style="color:var(--red);margin-top:10px;" hidden></p>
-      <p class="hint" style="margin-top:14px;">응답자용 취합 링크(<code class="sm">?form=…</code>)로 들어오면 이 화면 없이 바로 입력 화면이 열립니다.</p>
+      <p class="hint" style="margin-top:14px;">응답자용 취합 링크(<code class="sm">?f=…</code>)로 들어오면 이 화면 없이 바로 입력 화면이 열립니다.</p>
     </div>
   </section>
 
@@ -1078,8 +1078,9 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
 
   function shareUrl(form) {
     var base = location.origin + location.pathname;
-    var q = '?form=' + encodeURIComponent(form.id);
-    if (state.serverUrl) q += '&s=' + b64url(state.serverUrl);
+    /* 짧은 링크: ?f=<id> — 서버 주소는 파일에 내장된 기본값이면 굳이 싣지 않는다 */
+    var q = '?f=' + encodeURIComponent(form.id);
+    if (state.serverUrl && state.serverUrl !== CONFIG.serverUrl) q += '&s=' + b64url(state.serverUrl);
     return base + q;
   }
 
@@ -1964,9 +1965,10 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       if (ev.target === $('#modalWrap')) closeModal();
     });
 
-    /* 진입: ?form= 이면 응답자 화면, 아니면 관리자 */
-    if (q.form) {
-      loadRespond(q.form);
+    /* 진입: ?f= 또는 ?form= 이면 응답자 화면, 아니면 관리자 */
+    var respId = q.f || q.form || '';
+    if (respId) {
+      loadRespond(respId);
       return;
     }
     if (ssGet(K.authed) === '1') {
