@@ -102,13 +102,13 @@ table.prev td.rn{background:#f7f9fc;color:#9aa3b0;font-weight:700;text-align:cen
 
 /* ---------- columns editor ---------- */
 .cols{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
-.colrow{display:grid;grid-template-columns:1fr 96px 62px;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #eef2f7;}
+.colrow{display:grid;grid-template-columns:1fr 96px 1fr 58px;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #eef2f7;}
 .colrow:last-child{border-bottom:none;}
 .colrow .cl{font-size:11px;font-weight:900;color:#9aa3b0;}
 .colrow input[type=text]{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font-size:14px;}
 .colrow select{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;}
 .colrow label.chk{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--ink-soft);justify-content:center;}
-@media(max-width:520px){.colrow{grid-template-columns:1fr 84px 52px;}}
+@media(max-width:600px){.colrow{grid-template-columns:1fr 86px;row-gap:6px;}.colrow .dw{grid-column:1 / -1;}.colrow label.chk{justify-content:flex-start;}}
 
 /* ---------- form cards (list) ---------- */
 .formcard{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px;background:#fff;}
@@ -298,7 +298,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           </div>
         </div>
         <h2 style="margin-top:6px;"><span class="num">4</span> 입력 항목</h2>
-        <p class="hint">엑셀 머리글을 읽어 만든 항목입니다. 이름표·입력 방식·필수 여부를 고칠 수 있습니다.</p>
+        <p class="hint">엑셀 머리글을 읽어 만든 항목입니다. 이름표·입력 방식·기본값·필수 여부를 고칠 수 있습니다. ‘소속기관’이 들어간 항목은 기본값이 <b>만천초등학교</b>로 자동 설정됩니다.</p>
         <div class="cols" id="colsBox"></div>
         <div class="row" style="margin-top:14px;">
           <button class="btn primary" id="btnCreate">취합 만들기 · 링크 받기</button>
@@ -768,6 +768,18 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     return 'text';
   }
 
+  /* 열 이름에 따라 자동으로 채워 둘 기본값. '소속기관'이 들어간 항목은 만천초등학교. */
+  var AUTO_DEFAULTS = [
+    { test: /소속\s*기관/, value: '만천초등학교' }
+  ];
+  function autoDefault(label) {
+    var s = String(label || '');
+    for (var i = 0; i < AUTO_DEFAULTS.length; i++) {
+      if (AUTO_DEFAULTS[i].test.test(s)) return AUTO_DEFAULTS[i].value;
+    }
+    return '';
+  }
+
   function columnsFromRow(row) {
     var last = -1;
     for (var i = 0; i < row.length; i++) if (String(row[i] || '').trim()) last = i;
@@ -775,7 +787,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     for (var j = 0; j <= last; j++) {
       var label = String(row[j] || '').replace(/\s+/g, ' ').trim();
       if (!label) label = (j + 1) + '열';
-      cols.push({ label: label, type: guessType(label), required: false });
+      cols.push({ label: label, type: guessType(label), required: false, defaultValue: autoDefault(label) });
     }
     return cols;
   }
@@ -932,7 +944,11 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       dataStartRow: Number(o.dataStartRow) || 2,
       exampleRows: Number(o.exampleRows) || 0,
       columns: cols.map(function (c) {
-        return { label: String(c.label || ''), type: c.type || 'text', required: !!c.required };
+        var label = String(c.label || '');
+        var dv = (c.defaultValue === null || c.defaultValue === undefined) ? '' : String(c.defaultValue);
+        /* 저장된 양식에 기본값이 없어도 '소속기관' 항목이면 만천초등학교를 채운다 */
+        if (!dv) dv = autoDefault(label);
+        return { label: label, type: c.type || 'text', required: !!c.required, defaultValue: dv };
       }),
       startAt: String(o.startAt || ''),
       endAt: String(o.endAt || ''),
@@ -1336,6 +1352,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     var p = state.pending;
     if (!p) return;
     $('#colsBox').innerHTML = p.columns.map(function (c, i) {
+      var dv = (c.defaultValue === null || c.defaultValue === undefined) ? '' : String(c.defaultValue);
       return '<div class="colrow" data-i="' + i + '">' +
         '<div><div class="cl">' + String.fromCharCode(65 + (i % 26)) + '열</div>' +
         '<input type="text" data-f="label" value="' + esc(c.label) + '"></div>' +
@@ -1346,6 +1363,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         '<option value="date"' + (c.type === 'date' ? ' selected' : '') + '>날짜</option>' +
         '<option value="number"' + (c.type === 'number' ? ' selected' : '') + '>숫자</option>' +
         '</select>' +
+        '<div class="dw"><div class="cl">기본값</div>' +
+        '<input type="text" data-f="defaultValue" placeholder="(없음)" value="' + esc(dv) + '"></div>' +
         '<label class="chk"><input type="checkbox" data-f="required"' + (c.required ? ' checked' : '') + '>필수</label>' +
         '</div>';
     }).join('');
@@ -1357,10 +1376,16 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     var out = p.columns.slice();
     $$('#colsBox .colrow').forEach(function (row, i) {
       if (!out[i]) return;
+      var label = $('[data-f="label"]', row).value.trim() || out[i].label;
+      var dvEl = $('[data-f="defaultValue"]', row);
+      var dv = dvEl ? dvEl.value.trim() : '';
+      /* 비워 두었더라도 '소속기관' 항목은 만천초등학교가 기본값이다 */
+      if (!dv) dv = autoDefault(label);
       out[i] = {
-        label: $('[data-f="label"]', row).value.trim() || out[i].label,
+        label: label,
         type: $('[data-f="type"]', row).value,
-        required: $('[data-f="required"]', row).checked
+        required: $('[data-f="required"]', row).checked,
+        defaultValue: dv
       };
     });
     return out;
@@ -1603,11 +1628,14 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
 
   function fieldHtml(col, i, j) {
     var id = 'f' + i + '_' + j;
-    var v = '';
+    /* 열에 기본값이 있으면(예: 소속기관 → 만천초등학교) 칸을 미리 채워 둔다. */
+    var v = (col.defaultValue === null || col.defaultValue === undefined) ? '' : String(col.defaultValue);
     if (col.type === 'yesno') {
       return '<div class="field"><label for="' + id + '">' + esc(col.label) + (col.required ? ' *' : '') + '</label>' +
         '<select class="input" id="' + id + '" data-col="' + j + '">' +
-        '<option value="">선택</option><option value="○">○</option><option value="×">×</option></select></div>';
+        '<option value="">선택</option>' +
+        '<option value="○"' + (v === '○' ? ' selected' : '') + '>○</option>' +
+        '<option value="×"' + (v === '×' ? ' selected' : '') + '>×</option></select></div>';
     }
     var type = col.type === 'tel' ? 'tel' : (col.type === 'date' ? 'date' : (col.type === 'number' ? 'number' : 'text'));
     var im = col.type === 'tel' ? ' inputmode="tel"' : '';
@@ -1696,7 +1724,11 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         var el = $('[data-col="' + j + '"]', b);
         return el ? String(el.value || '').trim() : '';
       });
-      var any = vals.some(function (v) { return v !== ''; });
+      var any = false;
+      for (var k = 0; k < vals.length; k++) {
+        var dv = String((form.columns[k] || {}).defaultValue || '');
+        if (vals[k] !== '' && vals[k] !== dv) { any = true; break; }
+      }
       if (!any) return;
       form.columns.forEach(function (c, j) {
         if (c.required && !vals[j]) missing.push((blocks.length > 1 ? (rows.length + 1) + '번째 · ' : '') + c.label);

@@ -517,7 +517,8 @@ function normalizeColumns_(cols) {
     out.push({
       label: String(cols[i].label || ('열' + (i + 1))),
       type: String(cols[i].type || 'text'),
-      required: !!cols[i].required
+      required: !!cols[i].required,
+      defaultValue: String(cols[i].defaultValue === undefined || cols[i].defaultValue === null ? '' : cols[i].defaultValue)
     });
   }
   return out;
