@@ -514,12 +514,19 @@ function normalizeColumns_(cols) {
   if (!cols || !cols.length) return [];
   var out = [];
   for (var i = 0; i < cols.length; i++) {
-    out.push({
-      label: String(cols[i].label || ('열' + (i + 1))),
-      type: String(cols[i].type || 'text'),
-      required: !!cols[i].required,
-      defaultValue: String(cols[i].defaultValue === undefined || cols[i].defaultValue === null ? '' : cols[i].defaultValue)
-    });
+    var c = cols[i] || {};
+    var col = {
+      label: String(c.label || ('열' + (i + 1))),
+      type: String(c.type || 'text'),
+      required: !!c.required,
+      defaultValue: String(c.defaultValue === undefined || c.defaultValue === null ? '' : c.defaultValue)
+    };
+    /* 선택 목록·예시는 앱이 type 안에 인코딩해 보내지만, 이 코드를 다시 배포하면
+       아래 세 줄이 있어 더 읽기 쉬운 형태로도 보관됩니다(없어도 앱은 동작). */
+    if (c.options && c.options.length) col.options = c.options;
+    if (c.examples && c.examples.length) col.examples = c.examples;
+    if (c.allowFree === false) col.allowFree = false;
+    out.push(col);
   }
   return out;
 }

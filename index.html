@@ -110,6 +110,57 @@ table.prev td.rn{background:#f7f9fc;color:#9aa3b0;font-weight:700;text-align:cen
 .colrow label.chk{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--ink-soft);justify-content:center;}
 @media(max-width:600px){.colrow{grid-template-columns:1fr 86px;row-gap:6px;}.colrow .dw{grid-column:1 / -1;}.colrow label.chk{justify-content:flex-start;}}
 
+/* ---------- 선택 목록(칩) ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 7px;}
+.chipbtn{
+  border:1px solid #cfdae9;background:#fff;color:#26313f;border-radius:999px;
+  padding:9px 13px;font-size:14px;font-weight:700;min-height:38px;line-height:1.2;text-align:left;
+}
+.chipbtn.on{background:var(--blue-soft);border-color:#9dc0f7;color:var(--blue-deep);box-shadow:inset 0 0 0 1px #9dc0f7;}
+.chipbtn.freetog{border-style:dashed;color:var(--ink-soft);}
+.chipbtn.freetog.on{border-style:solid;color:var(--blue-deep);border-color:#9dc0f7;background:var(--blue-soft);}
+.selinp{margin-top:2px;}
+
+/* ---------- 작성 예시 (응답자) ---------- */
+.excard{background:linear-gradient(180deg,#fffdf6,#fffefb);border:1px solid #f0e2bb;}
+.excard > h2{font-size:14.5px;margin-bottom:8px;}
+.tw.warm{border-color:#f0e3c2;}
+table.extable{border-collapse:collapse;font-size:12.5px;background:#fff;min-width:100%;}
+table.extable th,table.extable td{border:1px solid #eee3c8;padding:6px 8px;vertical-align:top;text-align:left;white-space:pre-wrap;max-width:190px;}
+table.extable th{background:#fdf6e3;font-weight:800;color:#7a5c14;font-size:11.5px;white-space:nowrap;}
+table.extable td{color:#2b3441;}
+table.extable td.exnum,table.extable th.exnum{color:#a08a4f;font-weight:800;background:#fdfaf0;text-align:center;width:30px;white-space:nowrap;}
+.notebox{
+  background:#f7f9fc;border:1px solid #e1e8f2;border-radius:12px;padding:11px 12px;
+  font-size:13px;color:#39424f;white-space:pre-wrap;line-height:1.62;max-height:300px;overflow:auto;
+}
+.notebox .nbh{display:block;font-weight:900;color:var(--blue-deep);font-size:12.5px;margin-bottom:6px;}
+
+/* ---------- 예시 편집 (관리자) ---------- */
+.exedit{border:1px solid var(--line);border-radius:12px;overflow:auto;background:#fff;}
+.exedit table{border-collapse:collapse;font-size:12.5px;min-width:100%;}
+.exedit th,.exedit td{border:1px solid #eef2f7;padding:4px 5px;vertical-align:middle;}
+.exedit th{background:#f4f7fb;font-size:11px;color:var(--ink-soft);font-weight:800;padding:6px;white-space:nowrap;}
+.exedit input[type=text]{width:100%;min-width:100px;border:1px solid var(--line);border-radius:7px;padding:7px 8px;font-size:13px;}
+.exedit td.exnum{background:#f9fbfd;color:#9aa3b0;font-weight:800;text-align:center;width:34px;}
+
+/* ---------- 열 설정: 선택 목록 ---------- */
+.optrow{grid-column:1 / -1;background:#f8fbff;border:1px dashed #cddff5;border-radius:9px;padding:8px 9px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.optrow .cl{width:auto;white-space:nowrap;}
+.optrow input[type=text]{flex:1 1 180px;min-width:120px;}
+.optrow .exhint{flex:1 1 100%;font-size:11.5px;color:var(--ink-soft);}
+
+/* ---------- 표 붙여넣기 ---------- */
+.pastebox{
+  border:2px dashed #c8d3e2;border-radius:12px;background:#fbfcfe;padding:10px;min-height:110px;max-height:280px;
+  overflow:auto;font-size:13px;
+}
+.pastebox:focus{outline:none;border-color:var(--blue);background:#fff;}
+.pastebox table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.pastebox th,.pastebox td{border:1px solid #dfe6ef;padding:5px 7px;vertical-align:top;}
+.pastebox th{background:#f1f5fa;}
+.pastebox .ph{color:#9aa3b0;font-size:13px;}
+
 /* ---------- form cards (list) ---------- */
 .formcard{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px;background:#fff;}
 .formcard .fh{display:flex;align-items:flex-start;gap:8px;}
@@ -247,6 +298,26 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           <input type="file" id="fileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </label>
         <div id="parseInfo"></div>
+
+        <!-- 엑셀 파일이 없을 때: 표를 복사해 붙여넣기 -->
+        <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+          <h3 style="font-size:14.5px;display:flex;align-items:center;gap:7px;margin-bottom:6px;">📋 엑셀 없이 — 표를 복사해서 붙여넣기</h3>
+          <p class="hint">한글·공문·웹페이지·엑셀에서 <b>표를 그대로 복사(Ctrl+C)</b>해 아래 칸에 붙여넣으면, 그것으로 엑셀 양식을 만들어 같은 방식으로 취합합니다. 첫 줄은 머리글, 그 아래 줄은 예시로 잡힙니다.</p>
+          <div class="field">
+            <label for="inpPasteTitle">취합 제목 <span class="muted">(비우면 붙여넣은 표의 첫 줄/파일 이름 사용)</span></label>
+            <input class="input" id="inpPasteTitle" type="text" placeholder="예) 2027 상반기 교육공무직 연수 대상자 추천">
+          </div>
+          <div class="field">
+            <label for="pasteArea">표 붙여넣기 (여기를 눌러 Ctrl+V)</label>
+            <div id="pasteArea" class="pastebox" contenteditable="true" spellcheck="false" data-ph="여기에 표를 붙여넣으세요"><span class="ph">여기에 표를 붙여넣으세요 · 표 대신 줄바꿈·탭으로 된 글자도 됩니다</span></div>
+          </div>
+          <div class="field">
+            <label for="inpPasteNotes">작성요령 <span class="muted">(선택 · 비우면 붙여넣은 표 아래 긴 안내 줄을 자동으로 사용)</span></label>
+            <textarea class="input" id="inpPasteNotes" placeholder="※ 작성요령&#10;가. ...&#10;나. ..."></textarea>
+          </div>
+          <button class="btn primary block" id="btnPasteBuild">이 표로 양식 만들기</button>
+          <p class="hint" id="pasteState" style="margin:8px 0 0;"></p>
+        </div>
       </div>
 
       <div class="card" id="setupCard" hidden>
@@ -275,6 +346,17 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         </label>
         <div class="tw" style="margin-top:12px;" id="previewWrap"></div>
         <p class="hint" style="margin-top:8px;">노란 줄이 머리글, 회색 줄이 예시 행입니다. 행 번호가 맞지 않으면 위 값으로 조정하세요.</p>
+
+        <!-- 예시 행 편집 -->
+        <div id="exEditWrap" hidden>
+          <h2 style="margin-top:16px;"><span class="num">💡</span> 작성 예시 <span class="muted" style="font-weight:600;font-size:12px;">(응답자 화면 위에 표시)</span></h2>
+          <p class="hint">엑셀에서 읽은 예시 줄입니다. 고치거나 지울 수 있고, 모두 비우면 응답자 화면에 표시하지 않습니다.</p>
+          <div class="exedit" id="exEditBox"></div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn sm" id="btnAddEx" type="button">+ 예시 줄 추가</button>
+            <button class="btn sm" id="btnClearEx" type="button">예시 모두 지우기</button>
+          </div>
+        </div>
       </div>
 
       <div class="card" id="metaCard" hidden>
@@ -284,8 +366,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           <input class="input" id="inpTitle" type="text" placeholder="예) 교육공무직 보직관리규정 개정 협의회 구성원 추천">
         </div>
         <div class="field">
-          <label for="inpDesc">안내 문구</label>
-          <textarea class="input" id="inpDesc" placeholder="응답자에게 보여 줄 안내 (없으면 비워 두세요)"></textarea>
+          <label for="inpDesc">안내 문구 (작성요령)</label>
+          <textarea class="input" id="inpDesc" placeholder="응답자에게 보여 줄 안내 (없으면 비워 두세요) — 표 아래 작성요령은 자동으로 채워집니다"></textarea>
         </div>
         <div class="grid2">
           <div class="field">
@@ -298,7 +380,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           </div>
         </div>
         <h2 style="margin-top:6px;"><span class="num">4</span> 입력 항목</h2>
-        <p class="hint">엑셀 머리글을 읽어 만든 항목입니다. 이름표·입력 방식·기본값·필수 여부를 고칠 수 있습니다. ‘소속기관’이 들어간 항목은 기본값이 <b>만천초등학교</b>로 자동 설정됩니다.</p>
+        <p class="hint">엑셀 머리글을 읽어 만든 항목입니다. 이름표·입력 방식·기본값·필수 여부를 고칠 수 있습니다. <b>선택 목록</b>을 고르면 아래에 선택지를 적는 칸이 열립니다(예시 값에서 자동 추천). ‘소속기관’이 들어간 항목은 기본값이 <b>만천초등학교</b>로 자동 설정됩니다.</p>
         <div class="cols" id="colsBox"></div>
         <div class="row" style="margin-top:14px;">
           <button class="btn primary" id="btnCreate">취합 만들기 · 링크 받기</button>
@@ -568,6 +650,77 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   }
 
   /* =========================================================
+   *  열 설정 인코딩 (서버 호환)
+   *  지금 배포된 Apps Script(Code.gs)는 columns 에서 label·type·required 만 남기고
+   *  options·examples·allowFree 같은 속성은 버립니다. 재배포 없이도 값이 살아남도록
+   *  type 문자열 뒤에 '~' + base64url(JSON) 형태로 덧붙여 저장합니다.
+   * =======================================================*/
+  function isArr(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+  function strArr(v) {
+    if (!isArr(v)) return [];
+    return v.map(function (s) { return String(s === null || s === undefined ? '' : s); });
+  }
+
+  function encodeColType(c) {
+    var col = c || {};
+    var base = String(col.type || 'text');
+    var opts = strArr(col.options);
+    var exs = strArr(col.examples);
+    var payload = null;
+    if (opts.length || col.allowFree === false || exs.join('').trim()) {
+      payload = {};
+      if (opts.length) payload.o = opts;
+      if (col.allowFree === false) payload.f = 0;
+      if (exs.join('').trim()) payload.x = exs;
+    }
+    if (!payload) return base;
+    return base + '~' + b64url(JSON.stringify(payload));
+  }
+
+  function decodeCol(c) {
+    var raw = String((c && c.type) || 'text');
+    var base = raw, payload = null;
+    var i = raw.indexOf('~');
+    if (i > 0) {
+      base = raw.slice(0, i);
+      try { payload = JSON.parse(unb64url(raw.slice(i + 1))); } catch (e) { payload = null; }
+    }
+    var options = [], examples = [], allowFree = true;
+    if (payload) {
+      if (isArr(payload.o) && payload.o.length) options = strArr(payload.o);
+      if (isArr(payload.x) && payload.x.length) examples = strArr(payload.x);
+      if (payload.f === 0 || payload.f === '0') allowFree = false;
+    }
+    /* 로컬 저장 모드이거나 예전에 저장한 양식: 객체에 바로 담긴 값도 읽는다 */
+    if (!options.length && isArr(c && c.options)) options = strArr(c.options);
+    if (!examples.length && isArr(c && c.examples)) examples = strArr(c.examples);
+    if (c && c.allowFree === false) allowFree = false;
+    var label = String((c && c.label) || '');
+    var dv = (c && c.defaultValue !== null && c.defaultValue !== undefined) ? String(c.defaultValue) : '';
+    if (base === 'select' && !options.length) base = 'text';
+    return {
+      label: label,
+      type: base,
+      required: !!(c && c.required),
+      defaultValue: dv,
+      options: options,
+      allowFree: allowFree,
+      examples: examples
+    };
+  }
+
+  function examplesFromCols(cols) {
+    var n = 0;
+    (cols || []).forEach(function (c) { n = Math.max(n, (c.examples || []).length); });
+    if (!n) return [];
+    var rows = [];
+    for (var r = 0; r < n && r < 8; r++) {
+      rows.push(cols.map(function (c) { return String(((c.examples || [])[r]) || ''); }));
+    }
+    return rows;
+  }
+
+  /* =========================================================
    *  상태
    * =======================================================*/
   var state = {
@@ -768,6 +921,103 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     return 'text';
   }
 
+  /* ---------- 예시 값으로 입력 방식 추천 ---------- */
+  /* oooo·o o o·010-0000-0000·00.00.00. 처럼 자리만 채운 값은 선택지 후보에서 뺍니다 */
+  var EX_NOISE = [/^(?:o+\s*)+$/i, /^0+(?:[-./]0+)+$/, /^x{1,4}$/i, /^[-–—_~.·]+$/, /^\?+$/, /^(?:0+)$/];
+  /* 기관·사람마다 달라 응답자가 직접 써야 하는 열 — 예시가 몇 개라도 선택 목록으로 추천하지 않는다 */
+  var CASE_BLOCK = /기관|지역|소속|성\s*명|성명|이름|직\s*급|직급|직종|주소|연락|생년|경력|내역|비고|부서|학교|제출|번호|메모|사유|첨부|담당/;
+
+  function exCell(v) {
+    var s = String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    if (/^(?:ex|예|예시)\s*[).:\-]/i.test(s)) return '';   /* 'ex) oo 초등학교' 같은 설명용 예시 */
+    for (var i = 0; i < EX_NOISE.length; i++) if (EX_NOISE[i].test(s)) return '';
+    return s;
+  }
+
+  function inferColumn(label, values) {
+    var raw = [], i;
+    (values || []).forEach(function (v) {
+      var s = String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+      if (s) raw.push(s);
+    });
+    if (!raw.length) return { type: '', options: [] };
+
+    /* 예시가 ○/×  뿐인 열 */
+    var onlyMarks = true;
+    for (i = 0; i < raw.length; i++) { if (!/^[○×]$/.test(raw[i])) { onlyMarks = false; break; } }
+    if (onlyMarks) return { type: 'yesno', options: [] };
+
+    /* 예시가 모두 정수 (연번 등) */
+    if (raw.length >= 2) {
+      var allNum = true;
+      for (i = 0; i < raw.length; i++) { if (!/^\d+$/.test(raw[i])) { allNum = false; break; } }
+      if (allNum) return { type: 'number', options: [] };
+    }
+
+    var vals = [];
+    raw.forEach(function (v) {
+      var s = exCell(v);
+      if (s && vals.indexOf(s) < 0) vals.push(s);
+    });
+    if (!vals.length) return { type: '', options: [] };
+
+    /* '학비 or 공공운수', 'A / B / C', '예, 아니오' 처럼 구분자로 나뉜 보기 */
+    var opts = [];
+    vals.forEach(function (v) {
+      var parts = v.split(/\s*(?:or|또는|\/|,|;|\|)\s*/i).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+      if (parts.length >= 2) {
+        parts.forEach(function (t) { if (opts.indexOf(t) < 0) opts.push(t); });
+      }
+    });
+    if (opts.length >= 2) return { type: 'select', options: opts };
+
+    /* 예시 줄마다 서로 다른 값이 2개 이상 (성별·과정명 등) — 단, 응답자가 직접 써야 하는 열은 제외 */
+    if (vals.length >= 2 && vals.length <= 12 && !CASE_BLOCK.test(String(label || ''))) {
+      var tooLong = false;
+      vals.forEach(function (v) { if (v.length > 30) tooLong = true; });
+      if (!tooLong) return { type: 'select', options: vals.slice(0, 12) };
+    }
+    return { type: '', options: [] };
+  }
+
+  /* ---------- 데이터·예시 행 아래의 안내(작성요령) 줄 모으기 ---------- */
+  function detectNotes(sh, headerRow, dataStartRow, exampleRows) {
+    var from = Math.max(0, (Math.max(1, dataStartRow) - 1) + Math.max(0, Number(exampleRows) || 0));
+    var out = [];
+    var seen = {};
+    for (var r = from; r < sh.rows.length; r++) {
+      var row = sh.rows[r] || [];
+      var cells = [];
+      for (var c = 0; c < row.length; c++) {
+        var v = String(row[c] === null || row[c] === undefined ? '' : row[c]).replace(/[ \t]+/g, ' ').trim();
+        if (v) cells.push(v);
+      }
+      if (!cells.length) continue;
+      var line = cells.join('  ');
+      if (seen[line]) continue;
+      seen[line] = 1;
+      out.push(line);
+    }
+    return out.join('\n').slice(0, 4000);
+  }
+
+  /* 예시 행 내용을 2차원 배열로 (열 수는 머리글 열 수에 맞춤) */
+  function exampleMatrix(sh, dataStartRow, exampleRows, ncols) {
+    var rows = [];
+    var n = Math.max(0, Number(exampleRows) || 0);
+    var lim = Math.min(n, 8);
+    for (var i = 0; i < lim; i++) {
+      var src = sh.rows[(Math.max(1, dataStartRow) - 1) + i] || [];
+      var row = [];
+      for (var c = 0; c < ncols; c++) {
+        row.push(String(src[c] === null || src[c] === undefined ? '' : src[c]).replace(/\s+/g, ' ').trim());
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+
   /* 열 이름에 따라 자동으로 채워 둘 기본값. '소속기관'이 들어간 항목은 만천초등학교. */
   var AUTO_DEFAULTS = [
     { test: /소속\s*기관/, value: '만천초등학교' }
@@ -806,6 +1056,246 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   /* 확장자를 뺀 파일 이름 — 제목 행이 없는 양식에서 제목 대신 쓴다 */
   function baseName(name) {
     return String(name || '').replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim();
+  }
+
+  /* =========================================================
+   *  표 붙여넣기 → 엑셀 양식 만들기
+   *  (한글·공문·웹·엑셀에서 복사한 표를 .xlsx 템플릿으로 바꿔 올린 것과 같게 다룬다)
+   * =======================================================*/
+  function cleanCellText(t) {
+    return String(t === null || t === undefined ? '' : t)
+      .replace(/[\u00a0\t]+/g, ' ')
+      .replace(/[ ]{2,}/g, ' ')
+      .replace(/\s*\n\s*/g, ' ')
+      .trim();
+  }
+
+  /* 붙여넣은 HTML 의 <table> → 2차원 배열 (rowspan/colspan 단순 처리) */
+  function matrixFromHtml(html) {
+    var doc = null;
+    try { doc = new DOMParser().parseFromString(String(html || ''), 'text/html'); } catch (e) { return null; }
+    if (!doc) return null;
+    var table = doc.querySelector('table');
+    if (!table) return null;
+    var trs = table.querySelectorAll('tr');
+    if (!trs.length) return null;
+    var out = [];
+    Array.prototype.forEach.call(trs, function (tr, r) {
+      if (!out[r]) out[r] = [];
+      var c = 0;
+      Array.prototype.forEach.call(tr.children, function (cell) {
+        var tag = String(cell.tagName || '').toUpperCase();
+        if (tag !== 'TD' && tag !== 'TH') return;
+        while (out[r][c] !== undefined) c++;
+        var text = cleanCellText(cell.textContent || '');
+        var cs = Math.max(1, parseInt(cell.getAttribute('colspan'), 10) || 1);
+        var rs = Math.max(1, parseInt(cell.getAttribute('rowspan'), 10) || 1);
+        for (var dr = 0; dr < rs; dr++) {
+          for (var dc = 0; dc < cs; dc++) {
+            var rr = r + dr, cc = c + dc;
+            if (!out[rr]) out[rr] = [];
+            out[rr][cc] = (dr === 0 && dc === 0) ? text : '';
+          }
+        }
+        c += cs;
+      });
+    });
+    return out;
+  }
+
+  /* 탭·줄바꿈으로 된 글자 → 2차원 배열 (탭이 없으면 공백 2칸 이상을 칸 경계로) */
+  function matrixFromText(text) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var out = [];
+    lines.forEach(function (ln) {
+      if (!ln.trim()) { out.push(['']); return; }
+      var cells = ln.indexOf('\t') >= 0 ? ln.split('\t') : ln.split(/\s{2,}/);
+      out.push(cells.map(cleanCellText));
+    });
+    return out;
+  }
+
+  function trimMatrix(rows) {
+    var r0 = 0, r1 = rows.length - 1;
+    while (r0 <= r1 && !rows[r0].some(function (v) { return String(v || '').trim(); })) r0++;
+    while (r1 >= r0 && !rows[r1].some(function (v) { return String(v || '').trim(); })) r1--;
+    if (r0 > r1) return [];
+    var cut = rows.slice(r0, r1 + 1);
+    return cut.map(function (r) { return r.map(function (v) { return String(v === null || v === undefined ? '' : v); }); });
+  }
+
+  function nonEmptyCells(row) {
+    var n = 0;
+    (row || []).forEach(function (v) { if (String(v || '').trim()) n++; });
+    return n;
+  }
+
+  /* 붙여넣은 내용 → { title, header: [...], body: [[...]], notes: '...' } */
+  function splitPasted(rows) {
+    rows = trimMatrix(rows || []);
+    if (!rows.length) return null;
+    var title = '', i = 0;
+    /* 맨 위 한 칸짜리 줄은 제목으로 본다 */
+    while (i < rows.length && nonEmptyCells(rows[i]) <= 1) {
+      if (String(rows[i][0] || '').trim()) { title = String(rows[i][0]).trim(); i++; break; }
+      i++;
+    }
+    var body = rows.slice(i);
+    /* 표의 끝: 마지막으로 칸이 2개 이상인 줄까지. 그 뒤 한 칸짜리 긴 줄은 작성요령으로 */
+    var last = -1;
+    for (var r = 0; r < body.length; r++) if (nonEmptyCells(body[r]) >= 2) last = r;
+    var notesRows = last >= 0 ? body.slice(last + 1) : [];
+    var tableRows = last >= 0 ? body.slice(0, last + 1) : body;
+    var notes = [];
+    notesRows.forEach(function (row) {
+      var line = row.map(function (v) { return String(v || '').trim(); }).filter(function (v) { return v; }).join('  ');
+      if (line) notes.push(line);
+    });
+    if (!tableRows.length) return null;
+    return { title: title, table: tableRows, notes: notes.join('\n') };
+  }
+
+  function cloneStyle(st) {
+    if (!st) return null;
+    try { return JSON.parse(JSON.stringify(st)); } catch (e) { return null; }
+  }
+
+  /* 표 데이터로 깔끔한 .xlsx 양식 버퍼 만들기 (제목 병합 · 머리글 회색·굵게 · 열 너비 자동) */
+  function buildPasteTemplate(spec, title, notesOverride) {
+    var wb = new ExcelJS.Workbook();
+    var ws = wb.addWorksheet('취합');
+    var table = spec.table || [];
+    var ncols = 1;
+    table.forEach(function (r) { ncols = Math.max(ncols, r.length); });
+    var nrows = table.length;
+    var thin = { style: 'thin', color: { argb: 'FFD5DDE8' } };
+    var border = { top: thin, left: thin, bottom: thin, right: thin };
+    var rowIdx = 1;
+
+    /* 제목 */
+    var titleText = String(title || spec.title || '').trim();
+    if (titleText) {
+      var tr = ws.getRow(rowIdx);
+      tr.getCell(1).value = titleText;
+      tr.getCell(1).font = { bold: true, size: 15 };
+      tr.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+      tr.height = 30;
+      if (ncols > 1) ws.mergeCells(rowIdx, 1, rowIdx, ncols);
+      rowIdx += 2;   /* 제목 뒤 한 줄 띄기 */
+    }
+
+    /* 표 */
+    var headRow = rowIdx;
+    for (var r = 0; r < nrows; r++) {
+      var row = ws.getRow(headRow + r);
+      for (var c = 0; c < ncols; c++) {
+        var cell = row.getCell(c + 1);
+        var v = table[r][c];
+        cell.value = (v === null || v === undefined || String(v).trim() === '') ? null : String(v).trim();
+        cell.alignment = { vertical: 'middle', wrapText: true };
+        cell.border = border;
+        if (r === 0) {
+          cell.font = { bold: true };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F5F9' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        }
+      }
+      row.height = r === 0 ? 26 : undefined;
+    }
+
+    /* 열 너비: 내용 길이에 맞춰 자동 (너무 넓지 않게) */
+    for (var w = 0; w < ncols; w++) {
+      var len = 6;
+      for (var rr = 0; rr < nrows; rr++) {
+        var s = String((table[rr] || [])[w] || '');
+        var width = 0;
+        for (var k = 0; k < s.length; k++) width += (s.charCodeAt(k) > 127 ? 2 : 1);
+        len = Math.max(len, Math.min(width + 3, 46));
+      }
+      ws.getColumn(w + 1).width = len;
+    }
+
+    /* 표 아래 작성요령 */
+    var notes = String(notesOverride || '').trim() || String(spec.notes || '').trim();
+    if (notes) {
+      var nr = headRow + nrows + 1;
+      notes.split(/\n/).forEach(function (line) {
+        var t = String(line || '').trim();
+        if (!t) { nr++; return; }
+        var row2 = ws.getRow(nr);
+        row2.getCell(1).value = t;
+        row2.getCell(1).alignment = { vertical: 'top', wrapText: true };
+        if (ncols > 1) ws.mergeCells(nr, 1, nr, ncols);
+        nr++;
+      });
+    }
+
+    return wb.xlsx.writeBuffer();
+  }
+
+  /* 붙여넣은 내용 읽어 보기 */
+  function refreshPasteState() {
+    var p = state.paste || {};
+    var area = $('#pasteArea');
+    var rows = matrixFromHtml(p.html);
+    if (!rows || !trimMatrix(rows).length) rows = matrixFromText(p.text || (area ? area.innerText : ''));
+    var spec = splitPasted(rows);
+    var box = $('#pasteState');
+    if (!spec) { if (box) box.textContent = ''; return; }
+    var cols = 0;
+    spec.table.forEach(function (r) { cols = Math.max(cols, r.length); });
+    if (box) {
+      box.innerHTML = '✅ ' + spec.table.length + '줄 × ' + cols + '칸을 읽었습니다.' +
+        (spec.notes ? ' (아래 안내 ' + spec.notes.split('\n').length + '줄도 함께)' : '') +
+        ' — <b>이 표로 양식 만들기</b>를 누르세요.';
+    }
+    if (spec.title && $('#inpPasteTitle') && !$('#inpPasteTitle').value) $('#inpPasteTitle').value = spec.title;
+  }
+
+  function buildFromPaste() {
+    var p = state.paste || {};
+    var area = $('#pasteArea');
+    var rows = matrixFromHtml(p.html);
+    if (!rows || !trimMatrix(rows).length) rows = matrixFromText(p.text || (area ? area.innerText : ''));
+    var spec = splitPasted(rows);
+    if (!spec) { toast('붙여넣은 표를 읽지 못했습니다. 표를 다시 복사해 붙여넣어 주세요.', true); return; }
+    var titleIn = $('#inpPasteTitle') ? $('#inpPasteTitle').value.trim() : '';
+    var title = titleIn || spec.title || '붙여넣은 표';
+    var notesIn = $('#inpPasteNotes') ? $('#inpPasteNotes').value.trim() : '';
+    var notes = notesIn || spec.notes || '';
+    var btn = $('#btnPasteBuild');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> 양식 만드는 중…';
+    buildPasteTemplate(spec, title, notes).then(function (buf) {
+      return parseWorkbook(buf).then(function (parsed) {
+        if (!parsed.sheets.length) throw new Error('시트를 만들지 못했습니다.');
+        state.pending = {
+          fileName: safeName(title) + '.xlsx',
+          ab: buf,
+          parsed: parsed,
+          sheetIndex: 0,
+          manual: false,
+          descTouched: !!(notesIn && notesIn !== spec.notes)
+        };
+        $('#inpTitle').value = '';
+        $('#inpDesc').value = '';
+        $('#inpStart').value = '';
+        $('#inpEnd').value = '';
+        applyDetect();
+        if (titleIn) $('#inpTitle').value = titleIn;
+        if (notesIn) $('#inpDesc').value = notesIn;
+        $('#parseInfo').innerHTML = '<p class="hint" style="margin-top:10px;color:var(--green);font-weight:800;">✅ 붙여넣은 표로 양식을 만들었습니다. 아래에서 확인·수정하세요.</p>';
+        if ($('#pasteState')) $('#pasteState').innerHTML = '✅ 양식을 만들었습니다.';
+        btn.disabled = false;
+        btn.textContent = '이 표로 양식 만들기';
+        try { $('#setupCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+        toast('양식을 만들었습니다. 아래에서 확인해 주세요.');
+      });
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = '이 표로 양식 만들기';
+      toast('양식 만들기 실패: ' + errMsg(e), true);
+    });
   }
 
   /* =========================================================
@@ -865,6 +1355,16 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           proto.push({ style: st, numFmt: pc.numFmt || '' });
         }
         var protoHeight = pr.height || null;
+
+        /* 예시 행보다 제출 행이 많으면, 아래 작성요령/안내 행을 덮어쓰지 않도록 그만큼 줄을 아래로 밀어 넣는다 */
+        var need = subs.length;
+        if (need > exRows) {
+          var extra = need - exRows;
+          var at = start + exRows;
+          for (var ei = 0; ei < extra; ei++) {
+            try { ws.insertRow(at + ei, 1, 'n'); } catch (eIns) { /* 병합 셀 등으로 밀 수 없으면 그대로 진행 */ }
+          }
+        }
 
         /* 예시 행 내용 지우기 (서식은 남긴다) */
         if (form.clearExamples !== false && exRows > 0) {
@@ -940,6 +1440,12 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     var cols = o.columns;
     if (typeof cols === 'string') { try { cols = JSON.parse(cols); } catch (e) { cols = []; } }
     if (!Array.isArray(cols)) cols = [];
+    var normCols = cols.map(function (c) {
+      var d = decodeCol(c);
+      /* 저장된 양식에 기본값이 없어도 '소속기관' 항목이면 만천초등학교를 채운다 */
+      if (!d.defaultValue) d.defaultValue = autoDefault(d.label);
+      return d;
+    });
     return {
       id: String(o.id || ''),
       title: String(o.title || ''),
@@ -948,13 +1454,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       headerRow: Number(o.headerRow) || 1,
       dataStartRow: Number(o.dataStartRow) || 2,
       exampleRows: Number(o.exampleRows) || 0,
-      columns: cols.map(function (c) {
-        var label = String(c.label || '');
-        var dv = (c.defaultValue === null || c.defaultValue === undefined) ? '' : String(c.defaultValue);
-        /* 저장된 양식에 기본값이 없어도 '소속기관' 항목이면 만천초등학교를 채운다 */
-        if (!dv) dv = autoDefault(label);
-        return { label: label, type: c.type || 'text', required: !!c.required, defaultValue: dv };
-      }),
+      columns: normCols,
+      examples: isArr(o.examples) && o.examples.length ? o.examples.map(function (r) { return (isArr(r) ? r : [r]).map(function (v) { return String(v === null || v === undefined ? '' : v); }); }) : examplesFromCols(normCols),
       startAt: String(o.startAt || ''),
       endAt: String(o.endAt || ''),
       startMs: Number(o.startMs) || (o.startAt ? fromLocalInput(o.startAt) : 0),
@@ -1277,6 +1778,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     $('#parseInfo').innerHTML = '';
     $('#setupCard').hidden = true;
     $('#metaCard').hidden = true;
+    $('#exEditWrap').hidden = true;
     $('#fileInput').value = '';
   }
 
@@ -1309,6 +1811,27 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     rd.readAsArrayBuffer(file);
   }
 
+  /* 머리글·데이터 행이 바뀌면: 열·예시·자동 추천·작성요령을 다시 읽는다 */
+  function refreshDetected(p) {
+    if (!p) return;
+    var sh = p.parsed.sheets[p.sheetIndex];
+    p.columns = columnsFromRow(sh.rows[(Math.max(1, p.headerRow) - 1)] || []);
+    p.examples = exampleMatrix(sh, p.dataStartRow, p.exampleRows, p.columns.length);
+    p.columns.forEach(function (c, j) {
+      var vals = p.examples.map(function (r) { return r[j]; });
+      c.examples = vals.slice();
+      var inf = inferColumn(c.label, vals);
+      if (inf.type) c.type = inf.type;
+      c.options = (inf.options && inf.options.length) ? inf.options.slice() : [];
+      c.allowFree = true;
+    });
+    p.autoDesc = detectNotes(sh, p.headerRow, p.dataStartRow, p.exampleRows);
+    if (!p.descTouched) {
+      p.desc = p.autoDesc;
+      $('#inpDesc').value = p.autoDesc || '';
+    }
+  }
+
   function applyDetect() {
     var p = state.pending;
     if (!p) return;
@@ -1321,7 +1844,9 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     p.headerRow = headerRow;
     p.dataStartRow = dataStartRow;
     p.exampleRows = exampleRows;
-    p.columns = columnsFromRow(sh.rows[headerRow - 1] || []);
+
+    /* 예시 행 내용·자동 추천·작성요령 */
+    refreshDetected(p);
 
     var sel = $('#selSheet');
     sel.innerHTML = p.parsed.sheets.map(function (s, i) {
@@ -1338,6 +1863,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     $('#metaCard').hidden = false;
     renderPreview();
     renderCols();
+    renderExEdit();
   }
 
   function renderPreview() {
@@ -1365,26 +1891,72 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     if (pv) pv.style.minWidth = Math.max(280, 40 + maxCol * 104) + 'px';
   }
 
+  function colLetter(i) { return String.fromCharCode(65 + (i % 26)); }
+
+  function typeOptionsHtml(cur) {
+    var types = [['text', '글자'], ['tel', '전화'], ['yesno', '○/×'], ['select', '선택 목록'], ['date', '날짜'], ['number', '숫자']];
+    return types.map(function (t) {
+      return '<option value="' + t[0] + '"' + (cur === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+    }).join('');
+  }
+
   function renderCols() {
     var p = state.pending;
     if (!p) return;
     $('#colsBox').innerHTML = p.columns.map(function (c, i) {
       var dv = (c.defaultValue === null || c.defaultValue === undefined) ? '' : String(c.defaultValue);
+      var isSel = c.type === 'select';
+      var optsTxt = (c.options || []).join(', ');
+      var exTxt = (c.examples || []).filter(function (v) { return String(v || '').trim(); }).join(' / ');
       return '<div class="colrow" data-i="' + i + '">' +
-        '<div><div class="cl">' + String.fromCharCode(65 + (i % 26)) + '열</div>' +
+        '<div><div class="cl">' + colLetter(i) + '열</div>' +
         '<input type="text" data-f="label" value="' + esc(c.label) + '"></div>' +
-        '<select data-f="type">' +
-        '<option value="text"' + (c.type === 'text' ? ' selected' : '') + '>글자</option>' +
-        '<option value="tel"' + (c.type === 'tel' ? ' selected' : '') + '>전화</option>' +
-        '<option value="yesno"' + (c.type === 'yesno' ? ' selected' : '') + '>○/×</option>' +
-        '<option value="date"' + (c.type === 'date' ? ' selected' : '') + '>날짜</option>' +
-        '<option value="number"' + (c.type === 'number' ? ' selected' : '') + '>숫자</option>' +
-        '</select>' +
+        '<select data-f="type">' + typeOptionsHtml(c.type) + '</select>' +
         '<div class="dw"><div class="cl">기본값</div>' +
         '<input type="text" data-f="defaultValue" placeholder="(없음)" value="' + esc(dv) + '"></div>' +
         '<label class="chk"><input type="checkbox" data-f="required"' + (c.required ? ' checked' : '') + '>필수</label>' +
+        '<div class="optrow"' + (isSel ? '' : ' hidden') + '>' +
+          '<div class="cl">선택지 (쉼표로 구분)</div>' +
+          '<input type="text" data-f="options" value="' + esc(optsTxt) + '" placeholder="예) 학비, 공공운수">' +
+          '<label class="chk"><input type="checkbox" data-f="allowFree"' + (c.allowFree === false ? '' : ' checked') + '>직접 입력 허용</label>' +
+          '<button type="button" class="btn sm" data-useex="' + i + '">예시 값 사용</button>' +
+          (exTxt ? '<div class="exhint">예시: ' + esc(exTxt) + '</div>' : '<div class="exhint">예시 값이 없습니다.</div>') +
+        '</div>' +
         '</div>';
     }).join('');
+  }
+
+  /* 예시 줄 편집기 (관리자) */
+  function renderExEdit() {
+    var p = state.pending;
+    var box = $('#exEditBox');
+    var wrap = $('#exEditWrap');
+    if (!box || !wrap) return;
+    if (!p || !(p.columns || []).length) { wrap.hidden = true; return; }
+    var cols = p.columns;
+    var ex = p.examples || [];
+    var html = '<table><tr><th>예시</th>' + cols.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('') + '<th></th></tr>';
+    if (!ex.length) {
+      html += '<tr><td colspan="' + (cols.length + 2) + '" style="padding:10px;color:#8a93a0;font-size:12.5px;text-align:center">예시 없음 — ‘+ 예시 줄 추가’로 만들 수 있습니다.</td></tr>';
+    }
+    ex.forEach(function (row, r) {
+      html += '<tr><td class="exnum">' + (r + 1) + '</td>';
+      for (var c = 0; c < cols.length; c++) {
+        html += '<td><input type="text" data-ex="' + r + ',' + c + '" value="' + esc(row[c] || '') + '"></td>';
+      }
+      html += '<td><button type="button" class="btn sm danger" data-exdel="' + r + '">✕</button></td></tr>';
+    });
+    html += '</table>';
+    box.innerHTML = html;
+    wrap.hidden = false;
+  }
+
+  function syncColumnExamples() {
+    var p = state.pending;
+    if (!p) return;
+    p.columns.forEach(function (c, j) {
+      c.examples = (p.examples || []).map(function (r) { return String(r[j] === undefined || r[j] === null ? '' : r[j]); });
+    });
   }
 
   function collectCols() {
@@ -1398,14 +1970,54 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       var dv = dvEl ? dvEl.value.trim() : '';
       /* 비워 두었더라도 '소속기관' 항목은 만천초등학교가 기본값이다 */
       if (!dv) dv = autoDefault(label);
+      var typeEl = $('[data-f="type"]', row);
+      var type = typeEl ? typeEl.value : 'text';
+      var optEl = $('[data-f="options"]', row);
+      var options = [];
+      if (optEl && type === 'select') {
+        options = String(optEl.value || '').split(/[,，\n]/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+      }
+      if (type === 'select' && !options.length) type = 'text';   /* 선택지가 없으면 글자로 */
+      var freeEl = $('[data-f="allowFree"]', row);
       out[i] = {
         label: label,
-        type: $('[data-f="type"]', row).value,
+        type: type,
         required: $('[data-f="required"]', row).checked,
-        defaultValue: dv
+        defaultValue: dv,
+        options: options,
+        allowFree: freeEl ? !!freeEl.checked : true,
+        examples: (out[i].examples || []).slice()
       };
     });
     return out;
+  }
+
+  /* 서버로 보낼 때: 열 설정을 label·type·required 에 다 담는다(구버전 Code.gs 호환) */
+  function formForServer(form) {
+    return {
+      id: form.id,
+      title: form.title,
+      desc: form.desc,
+      sheetName: form.sheetName,
+      headerRow: form.headerRow,
+      dataStartRow: form.dataStartRow,
+      exampleRows: form.exampleRows,
+      columns: (form.columns || []).map(function (c) {
+        return {
+          label: c.label,
+          type: encodeColType(c),
+          required: !!c.required,
+          defaultValue: String(c.defaultValue === undefined || c.defaultValue === null ? '' : c.defaultValue)
+        };
+      }),
+      startAt: form.startAt,
+      endAt: form.endAt,
+      startMs: form.startMs,
+      endMs: form.endMs,
+      clearExamples: form.clearExamples !== false,
+      createdAt: form.createdAt,
+      tplName: form.tplName
+    };
   }
 
   function createForm() {
@@ -1420,6 +2032,13 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     if (endMs <= startMs) { toast('마감 일시가 시작보다 빨라요.', true); return; }
     var cols = collectCols();
     if (!cols.length) { toast('입력 항목이 없습니다. 머리글 행을 확인해 주세요.', true); return; }
+    /* 예시 줄은 지금 화면에 보이는 내용(수정·삭제 반영)으로 확정한다 */
+    var exRows = (p.examples || []).filter(function (r) {
+      return (r || []).some(function (v) { return String(v || '').trim(); });
+    });
+    cols.forEach(function (c, j) {
+      c.examples = exRows.map(function (r) { return String(r[j] === undefined || r[j] === null ? '' : r[j]); });
+    });
     var dRow = Number($('#inpDataRow').value) || p.dataStartRow;
     var hRow = Number($('#inpHeaderRow').value) || p.headerRow;
     if (dRow <= hRow) { toast('데이터 시작 행은 머리글 행(' + hRow + ')보다 커야 합니다.', true); return; }
@@ -1438,6 +2057,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       dataStartRow: Number($('#inpDataRow').value) || p.dataStartRow,
       exampleRows: Number($('#inpExRows').value) || 0,
       columns: cols,
+      examples: exRows,
       startAt: $('#inpStart').value,
       endAt: $('#inpEnd').value,
       startMs: startMs,
@@ -1453,7 +2073,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     btn.innerHTML = '<span class="spin"></span> 만드는 중…';
 
     var p2 = isServerMode()
-      ? apiPost({ action: 'adminCreate', pin: state.pin, form: form })
+      ? apiPost({ action: 'adminCreate', pin: state.pin, form: formForServer(form) })
       : Promise.resolve().then(function () {
         var list = localForms();
         list.unshift(form);
@@ -1619,6 +2239,16 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   /* =========================================================
    *  응답자 화면
    * =======================================================*/
+  function descHtml(form) {
+    var d = String(form.desc || '');
+    if (!d.trim()) return '';
+    /* 작성요령처럼 긴 안내는 줄바꿈을 살린 박스로 */
+    if (d.indexOf('\n') >= 0 || d.length > 70 || d.indexOf('※') >= 0) {
+      return '<div class="notebox"><span class="nbh">📌 작성요령·안내</span>' + esc(d) + '</div>';
+    }
+    return '<div class="desc">' + esc(d) + '</div>';
+  }
+
   function renderRespondHead(form) {
     var st = formStatus(form);
     var now = Date.now();
@@ -1627,7 +2257,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     else if (st.key === 'open' && form.endMs) cd = '마감까지 ' + leftText(form.endMs - now);
     $('#respondHead').innerHTML =
       '<h2>' + esc(form.title || '취합') + '</h2>' +
-      (form.desc ? '<div class="desc">' + esc(form.desc) + '</div>' : '') +
+      descHtml(form) +
       '<div class="rperiod"><span><b>기간</b> ' + esc(fmtMs(form.startMs) || '-') + ' ~ ' + esc(fmtMs(form.endMs) || '-') + '</span>' +
       '<span class="chip ' + (st.key === 'open' ? 'on' : (st.key === 'wait' ? 'wait' : 'off')) + '">' + esc(st.label) + '</span></div>' +
       (cd ? '<div class="countdown" id="cdText">' + esc(cd) + '</div>' : '');
@@ -1647,17 +2277,69 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     var id = 'f' + i + '_' + j;
     /* 열에 기본값이 있으면(예: 소속기관 → 만천초등학교) 칸을 미리 채워 둔다. */
     var v = (col.defaultValue === null || col.defaultValue === undefined) ? '' : String(col.defaultValue);
+    var labelHtml = '<label for="' + id + '">' + esc(col.label) + (col.required ? ' *' : '') + '</label>';
     if (col.type === 'yesno') {
-      return '<div class="field"><label for="' + id + '">' + esc(col.label) + (col.required ? ' *' : '') + '</label>' +
+      return '<div class="field">' + labelHtml +
         '<select class="input" id="' + id + '" data-col="' + j + '">' +
         '<option value="">선택</option>' +
         '<option value="○"' + (v === '○' ? ' selected' : '') + '>○</option>' +
         '<option value="×"' + (v === '×' ? ' selected' : '') + '>×</option></select></div>';
     }
+    /* 선택 목록: 짧은 보기는 칩, 긴 보기·많은 보기는 드롭다운. 직접 입력 허용 시 칸이 함께 나온다 */
+    if (col.type === 'select' && (col.options || []).length) {
+      var opts = col.options.map(String);
+      var allowFree = col.allowFree !== false;
+      var isFree = !!(v && opts.indexOf(v) < 0);
+      var longOpt = false;
+      opts.forEach(function (o) { if (o.length > 14) longOpt = true; });
+      if (longOpt || opts.length > 6) {
+        return '<div class="field">' + labelHtml +
+          '<select class="input" id="' + id + '" data-col="' + j + '">' +
+          '<option value="">선택하세요</option>' +
+          opts.map(function (o) {
+            return '<option value="' + esc(o) + '"' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>';
+          }).join('') +
+          (allowFree ? '<option value="__free"' + (isFree ? ' selected' : '') + '>직접 입력…</option>' : '') +
+          '</select>' +
+          (allowFree ? '<input class="input selinp" data-free-for="' + j + '" type="text" placeholder="직접 입력" value="' + esc(isFree ? v : '') + '"' + (isFree ? '' : ' hidden') + ' autocomplete="off">' : '') +
+          '</div>';
+      }
+      return '<div class="field">' + labelHtml +
+        '<div class="chips">' +
+        opts.map(function (o) {
+          return '<button type="button" class="chipbtn' + (v === o ? ' on' : '') + '" data-chip="' + j + '" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+        }).join('') +
+        (allowFree ? '<button type="button" class="chipbtn freetog' + (isFree ? ' on' : '') + '" data-chipfree="' + j + '">✎ 직접 입력</button>' : '') +
+        '</div>' +
+        '<input type="hidden" id="' + id + '" data-col="' + j + '" value="' + esc(v) + '">' +
+        (allowFree ? '<input class="input selinp" data-free-for="' + j + '" type="text" placeholder="직접 입력" value="' + esc(isFree ? v : '') + '"' + (isFree ? '' : ' hidden') + ' autocomplete="off">' : '') +
+        '</div>';
+    }
     var type = col.type === 'tel' ? 'tel' : (col.type === 'date' ? 'date' : (col.type === 'number' ? 'number' : 'text'));
     var im = col.type === 'tel' ? ' inputmode="tel"' : '';
-    return '<div class="field"><label for="' + id + '">' + esc(col.label) + (col.required ? ' *' : '') + '</label>' +
+    return '<div class="field">' + labelHtml +
       '<input class="input" id="' + id + '" data-col="' + j + '" type="' + type + '"' + im + ' value="' + esc(v) + '" autocomplete="off"></div>';
+  }
+
+    /* 💡 작성 예시 — 입력 폼 위에 */
+  function examplesCardHtml(form) {
+    var cols = form.columns || [];
+    var rows = (form.examples || []).filter(function (r) {
+      return (r || []).some(function (v) { return String(v || '').trim(); });
+    });
+    if (!rows.length || !cols.length) return '';
+    var head = '<tr><th class="exnum">예시</th>' + cols.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('') + '</tr>';
+    var body = rows.slice(0, 6).map(function (r, i) {
+      return '<tr><td class="exnum">' + (i + 1) + '</td>' + cols.map(function (c, j) {
+        return '<td>' + esc((r || [])[j] || '') + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var minW = Math.max(280, 40 + cols.length * 96);
+    return '<div class="card excard">' +
+      '<h2>💡 작성 예시</h2>' +
+      '<div class="tw warm" style="max-height:none;"><table class="extable" style="min-width:' + minW + 'px">' + head + body + '</table></div>' +
+      '<p class="hint" style="margin:8px 0 0;color:#8a6d1f;">예시는 참고용입니다. 자기 내용으로 바꾸어 입력해 주세요.</p>' +
+      '</div>';
   }
 
   function rowBlockHtml(form, idx) {
@@ -1677,7 +2359,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         '</div><p class="hint" style="margin-top:12px;text-align:center;">입력이 필요하면 담당자에게 문의해 주세요.</p></div>';
       return;
     }
-    body.innerHTML = '<form class="card" id="rform" novalidate>' +
+    body.innerHTML = examplesCardHtml(form) + '<form class="card" id="rform" novalidate>' +
       '<h2><span class="num">✍️</span> 입력하기</h2>' +
       '<p class="hint">한 기관에서 여러 명을 추천하는 경우 <b>+ 행 추가</b>로 인원을 늘려 한 번에 제출하세요.</p>' +
       '<div id="rowsBox">' + rowBlockHtml(form, 0) + '</div>' +
@@ -1700,11 +2382,77 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     });
     $('#rowsBox').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-act="rmrow"]');
-      if (!b) return;
-      var blk = b.closest('.rowblock');
-      if (blk) blk.parentNode.removeChild(blk);
-      renumberRows();
+      if (b) {
+        var blk = b.closest('.rowblock');
+        if (blk) blk.parentNode.removeChild(blk);
+        renumberRows();
+        return;
+      }
+      /* 선택 목록 칩 */
+      var chip = ev.target.closest('[data-chip]');
+      if (chip) {
+        setChipValue(chip.closest('.rowblock'), chip.getAttribute('data-chip'), chip.getAttribute('data-v'));
+        return;
+      }
+      /* 직접 입력 토글 */
+      var tog = ev.target.closest('[data-chipfree]');
+      if (tog) {
+        var j = tog.getAttribute('data-chipfree');
+        var rb = tog.closest('.rowblock');
+        var hid = rb ? rb.querySelector('input[type=hidden][data-col="' + j + '"]') : null;
+        if (hid) hid.value = '';
+        if (rb) {
+          Array.prototype.forEach.call(rb.querySelectorAll('[data-chip="' + j + '"]'), function (x) { x.classList.remove('on'); });
+        }
+        tog.classList.add('on');
+        var fi = rb ? rb.querySelector('[data-free-for="' + j + '"]') : null;
+        if (fi) { fi.hidden = false; try { fi.focus(); } catch (e) { } }
+      }
     });
+    $('#rowsBox').addEventListener('change', function (ev) {
+      var sel = ev.target.closest('select[data-col]');
+      if (!sel) return;
+      var j = sel.getAttribute('data-col');
+      var rb = sel.closest('.rowblock');
+      var fi = rb ? rb.querySelector('[data-free-for="' + j + '"]') : null;
+      if (!fi) return;
+      if (sel.value === '__free') { fi.hidden = false; try { fi.focus(); } catch (e) { } }
+      else { fi.hidden = true; fi.value = ''; }
+    });
+    $('#rowsBox').addEventListener('input', function (ev) {
+      var fi = ev.target.closest ? ev.target.closest('[data-free-for]') : null;
+      if (!fi) return;
+      var j = fi.getAttribute('data-free-for');
+      var rb = fi.closest('.rowblock');
+      if (!rb) return;
+      var sel = rb.querySelector('select[data-col="' + j + '"]');
+      if (sel) sel.value = '__free';
+      var hid = rb.querySelector('input[type=hidden][data-col="' + j + '"]');
+      if (hid) hid.value = fi.value;
+    });
+  }
+
+  function setChipValue(block, j, v) {
+    if (!block) return;
+    var hid = block.querySelector('input[type=hidden][data-col="' + j + '"]');
+    if (hid) hid.value = v;
+    Array.prototype.forEach.call(block.querySelectorAll('[data-chip="' + j + '"]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === v);
+    });
+    var tog = block.querySelector('[data-chipfree="' + j + '"]');
+    if (tog) tog.classList.remove('on');
+    var fi = block.querySelector('[data-free-for="' + j + '"]');
+    if (fi) { fi.hidden = true; fi.value = ''; }
+  }
+
+  function fieldValue(block, j) {
+    var el = block.querySelector('[data-col="' + j + '"]');
+    if (!el) return '';
+    if (el.tagName === 'SELECT' && el.value === '__free') {
+      var fi = block.querySelector('[data-free-for="' + j + '"]');
+      return fi ? String(fi.value || '').trim() : '';
+    }
+    return String(el.value || '').trim();
   }
 
   function renumberRows() {
@@ -1737,10 +2485,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     var blocks = $$('#rowsBox .rowblock');
     var missing = [];
     blocks.forEach(function (b) {
-      var vals = form.columns.map(function (c, j) {
-        var el = $('[data-col="' + j + '"]', b);
-        return el ? String(el.value || '').trim() : '';
-      });
+      var vals = form.columns.map(function (c, j) { return fieldValue(b, j); });
       var any = false;
       for (var k = 0; k < vals.length; k++) {
         var dv = String((form.columns[k] || {}).defaultValue || '');
@@ -1955,21 +2700,123 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         state.pending.dataStartRow = v + 1;
         $('#inpDataRow').value = v + 1;
       }
-      var sh = state.pending.parsed.sheets[state.pending.sheetIndex];
-      state.pending.columns = columnsFromRow(sh.rows[v - 1] || []);
-      renderPreview(); renderCols();
+      refreshDetected(state.pending);
+      renderPreview(); renderCols(); renderExEdit();
     });
     $('#inpDataRow').addEventListener('change', function () {
       if (!state.pending) return;
       state.pending.dataStartRow = Number($('#inpDataRow').value) || 1;
-      renderPreview();
+      refreshDetected(state.pending);
+      renderPreview(); renderCols(); renderExEdit();
     });
     $('#inpExRows').addEventListener('change', function () {
       if (!state.pending) return;
       state.pending.exampleRows = Number($('#inpExRows').value) || 0;
-      renderPreview();
+      var sh = state.pending.parsed.sheets[state.pending.sheetIndex];
+      state.pending.examples = exampleMatrix(sh, state.pending.dataStartRow, state.pending.exampleRows, state.pending.columns.length);
+      syncColumnExamples();
+      renderPreview(); renderCols(); renderExEdit();
     });
-    $('#colsBox').addEventListener('input', function () { /* 즉시 반영은 만들 때 읽어 간다 */ });
+    $('#inpDesc').addEventListener('input', function () {
+      if (state.pending) state.pending.descTouched = true;
+    });
+    /* 입력 항목: 입력 방식 바꾸면 선택지 칸 열기/닫기, 예시 값으로 선택지 채우기 */
+    $('#colsBox').addEventListener('change', function (ev) {
+      var t = ev.target;
+      var row = t.closest ? t.closest('.colrow') : null;
+      if (!row) return;
+      var i = Number(row.getAttribute('data-i'));
+      if (t.getAttribute('data-f') === 'type') {
+        var box = $('.optrow', row);
+        if (!box) return;
+        box.hidden = (t.value !== 'select');
+        var optEl = $('[data-f="options"]', box);
+        if (t.value === 'select' && optEl && !optEl.value.trim() && state.pending) {
+          var vals = (state.pending.examples || []).map(function (r) { return r[i]; })
+            .map(exCell).filter(function (v) { return v; });
+          var uniq = [];
+          vals.forEach(function (v) { if (uniq.indexOf(v) < 0) uniq.push(v); });
+          if (uniq.length) optEl.value = uniq.join(', ');
+        }
+      } else if (t.getAttribute('data-f') === 'label') {
+        if (state.pending && state.pending.columns[i]) state.pending.columns[i].label = t.value.trim() || state.pending.columns[i].label;
+        renderExEdit();
+      }
+    });
+    $('#colsBox').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-useex]') : null;
+      if (!b) return;
+      var row = b.closest('.colrow');
+      if (!row) return;
+      var i = Number(b.getAttribute('data-useex'));
+      var vals = (state.pending && state.pending.examples || []).map(function (r) { return r[i]; })
+        .map(exCell).filter(function (v) { return v; });
+      var uniq = [];
+      vals.forEach(function (v) { if (uniq.indexOf(v) < 0) uniq.push(v); });
+      var optEl = $('[data-f="options"]', row);
+      if (uniq.length && optEl) optEl.value = uniq.join(', ');
+      else toast('이 열에는 예시 값이 없습니다.', true);
+    });
+
+    /* 예시 줄 편집기 */
+    $('#exEditBox').addEventListener('input', function (ev) {
+      var el = ev.target;
+      if (!el || !el.getAttribute || !el.getAttribute('data-ex')) return;
+      if (!state.pending) return;
+      var rc = String(el.getAttribute('data-ex')).split(',');
+      var r = Number(rc[0]), c = Number(rc[1]);
+      if (!state.pending.examples[r]) return;
+      state.pending.examples[r][c] = el.value;
+      syncColumnExamples();
+    });
+    $('#exEditBox').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-exdel]') : null;
+      if (!b || !state.pending) return;
+      state.pending.examples.splice(Number(b.getAttribute('data-exdel')), 1);
+      syncColumnExamples();
+      renderExEdit();
+    });
+    $('#btnAddEx').addEventListener('click', function () {
+      if (!state.pending) return;
+      state.pending.examples = state.pending.examples || [];
+      var row = state.pending.columns.map(function () { return ''; });
+      state.pending.examples.push(row);
+      syncColumnExamples();
+      renderExEdit();
+    });
+    $('#btnClearEx').addEventListener('click', function () {
+      if (!state.pending) return;
+      state.pending.examples = [];
+      syncColumnExamples();
+      renderExEdit();
+    });
+
+    /* 표 복사·붙여넣기 */
+    var parea = $('#pasteArea');
+    if (parea) {
+      parea.addEventListener('paste', function (ev) {
+        state.paste = { html: '', text: '' };
+        var ph0 = parea.querySelector('.ph');
+        if (ph0) ph0.remove();
+        try {
+          var cd = ev.clipboardData || window.clipboardData;
+          if (cd) {
+            state.paste.html = cd.getData('text/html') || '';
+            state.paste.text = cd.getData('text/plain') || '';
+          }
+        } catch (e) { }
+        setTimeout(refreshPasteState, 40);
+      });
+      parea.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !ev.shiftKey) return;   /* 줄바꿈 허용 */
+      });
+      parea.addEventListener('input', function () {
+        state.paste = null;
+        var ph = parea.querySelector('.ph');
+        if (ph && String(parea.textContent || '').trim()) ph.remove();
+      });
+    }
+    $('#btnPasteBuild').addEventListener('click', buildFromPaste);
     $('#btnCreate').addEventListener('click', createForm);
 
     /* 설정 */
