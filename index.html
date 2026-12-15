@@ -734,6 +734,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     curSubs: [],
     mode: 'admin',           /* admin | respond */
     pending: null,           /* 새 취합 만들기 진행 상태 */
+    paste: null,             /* 붙여넣은 표(html/text) */
+    subsLoading: false,
     timer: null
   };
 
@@ -1671,6 +1673,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
    * =======================================================*/
   function openSubs(form) {
     state.curForm = form;
+    state.curSubs = [];
+    state.subsLoading = true;
     $('#paneList').hidden = true;
     $('#paneSubs').hidden = false;
     $('#paneNew').hidden = true;
@@ -1709,8 +1713,10 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
 
     p.then(function (subs) {
       state.curSubs = subs;
+      state.subsLoading = false;
       renderSubs(form, subs);
     }).catch(function (e) {
+      state.subsLoading = false;
       tbl.innerHTML = '<tr><td style="padding:16px;color:#b3261e">' + esc(errMsg(e)) + '</td></tr>';
     });
   }
@@ -2715,6 +2721,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     $('#btnBack').addEventListener('click', backToList);
     $('#btnExport').addEventListener('click', function () {
       if (!state.curForm) return;
+      if (state.subsLoading) { toast('제출 내역을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
       exportXlsx(state.curForm, state.curSubs);
     });
     $('#btnCopyLink2').addEventListener('click', function () {
@@ -2948,7 +2955,12 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     detectHeaderRow: detectHeaderRow,
     columnsFromRow: columnsFromRow,
     b64ToAb: b64ToAb,
-    abToB64: abToB64
+    abToB64: abToB64,
+    matrixFromHtml: matrixFromHtml,
+    matrixFromText: matrixFromText,
+    splitPasted: splitPasted,
+    buildPasteTemplate: buildPasteTemplate,
+    inferColumn: inferColumn
   };
 })();
 </script>
