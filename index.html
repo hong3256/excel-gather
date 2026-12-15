@@ -132,9 +132,9 @@ table.extable td{color:#2b3441;}
 table.extable td.exnum,table.extable th.exnum{color:#a08a4f;font-weight:800;background:#fdfaf0;text-align:center;width:30px;white-space:nowrap;}
 .notebox{
   background:#f7f9fc;border:1px solid #e1e8f2;border-radius:12px;padding:11px 12px;
-  font-size:13px;color:#39424f;white-space:pre-wrap;line-height:1.62;max-height:300px;overflow:auto;
+  font-size:13px;color:#39424f;white-space:pre-wrap;line-height:1.62;
 }
-.notebox.clip{max-height:150px;overflow:hidden;}
+.notebox.clip{max-height:170px;overflow:hidden;}
 .nbtoggle{margin-top:6px;}
 .notebox .nbh{display:block;font-weight:900;color:var(--blue-deep);font-size:12.5px;margin-bottom:6px;}
 
@@ -2326,7 +2326,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     if (!d.trim()) return '';
     /* 작성요령처럼 긴 안내는 줄바꿈을 살린 박스로 */
     if (d.indexOf('\n') >= 0 || d.length > 70 || d.indexOf('※') >= 0) {
-      var long = d.length > 320;
+      var long = d.length > 900;
       return '<div class="notebox' + (long ? ' clip' : '') + '" id="noteBox"><span class="nbh">📌 작성요령·안내</span>' + esc(d) + '</div>' +
         (long ? '<button type="button" class="btn sm ghost nbtoggle" data-nbtoggle="noteBox">작성요령 더 보기 ▾</button>' : '');
     }
