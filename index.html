@@ -1347,7 +1347,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         merges.push({ r0: a.row, c0: a.col, r1: b.row, c1: b.col, addr: String(list[i]) });
       }
     }
-    return { rows: rows, merges: merges };
+    return { fromRow: fromRow, rows: rows, merges: merges };
   }
 
   function colRowFromAddr(addr) {
@@ -1375,6 +1375,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   }
 
   function reemitBlock(ws, newFrom, tail, ncols) {
+    var dr = newFrom - tail.fromRow;   /* 블록 전체를 같은 간격만큼 내린다 */
     tail.rows.forEach(function (src, i) {
       var row = ws.getRow(newFrom + i);
       for (var c = 1; c <= ncols; c++) {
@@ -1386,7 +1387,6 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       if (src.height) { try { row.height = src.height; } catch (e3) { } }
     });
     (tail.merges || []).forEach(function (mg) {
-      var dr = newFrom - mg.r0;
       try { ws.mergeCells(mg.r0 + dr, mg.c0, mg.r1 + dr, mg.c1); } catch (e) { }
     });
   }
