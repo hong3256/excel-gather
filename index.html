@@ -310,7 +310,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     <div id="paneSettings" hidden>
       <div class="card">
         <h2><span class="num">1</span> 서버 연결 (Apps Script)</h2>
-        <p class="hint">여러 사람이 각자 휴대폰으로 응답하려면 구글 Apps Script 웹앱 주소가 필요합니다. 비워 두면 이 브라우저에만 저장되는 <b>로컬 테스트 모드</b>로 동작합니다.</p>
+        <p class="hint">여러 사람이 각자 휴대폰으로 응답하려면 구글 Apps Script 웹앱 주소가 필요합니다. 이 앱에는 기본 주소가 들어 있어 처음 열어도 바로 연결됩니다. 주소를 지우고 저장하면 이 브라우저에만 저장되는 <b>로컬 테스트 모드</b>로 바뀌고, 위 주소를 다시 넣으면 서버 연결로 돌아갑니다.</p>
         <div class="field">
           <label for="inpServer">웹앱 주소</label>
           <input class="input" id="inpServer" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
@@ -382,7 +382,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     forms: 'eg:forms',
     subs: 'eg:subs:',
     tpl: 'eg:tpl:',
-    authed: 'eg:authed'
+    authed: 'eg:authed',
+    local: 'eg:local'        /* 관리자가 주소를 지워 로컬 모드를 골랐을 때 */
   };
 
   /* =========================================================
@@ -1481,7 +1482,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       if (!/^https?:\/\//.test(v)) { toast('http(s) 주소를 넣어 주세요.', true); return; }
     }
     state.serverUrl = v;
-    if (v) lsSet(K.url, v); else lsDel(K.url);
+    if (v) { lsSet(K.url, v); lsDel(K.local); } else { lsDel(K.url); lsSet(K.local, '1'); }
     updateModeBadge();
     renderSettings();
     toast(v ? '서버 주소를 저장했습니다.' : '로컬 저장 모드로 바꿨습니다.');
@@ -1814,7 +1815,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       try { sUrl = unb64url(q.s); } catch (e) { try { sUrl = decodeURIComponent(q.s); } catch (e2) { sUrl = ''; } }
     }
     if (!sUrl) sUrl = lsGet(K.url, '') || '';
-    if (!sUrl) sUrl = CONFIG.serverUrl || '';
+    /* 저장한 주소도 없고, 관리자가 일부러 로컬 모드를 고른 것도 아니면 파일에 내장한 기본 주소를 쓴다 */
+    if (!sUrl && lsGet(K.local, '') !== '1') sUrl = CONFIG.serverUrl || '';
     state.serverUrl = sUrl;
     if (q.s && sUrl && !lsGet(K.url, '')) lsSet(K.url, sUrl);
 
