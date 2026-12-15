@@ -2498,12 +2498,17 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           '</div>';
       }).join('');
     }).catch(function (e) {
-      var msg = errMsg(e);
-      /* 서버가 아직 새 기능으로 배포되지 않은 경우 — 응답자에게는 쉬운 말로 */
-      if (!state.authed && String((e && e.message) || '').indexOf('알 수 없는 요청') >= 0) {
-        msg = '제출된 내역을 불러오지 못했습니다. 담당자에게 알려 주세요.';
+      var raw = String((e && e.message) || '');
+      /* 서버(Apps Script)가 아직 새 요청을 모를 때: 응답자에게는 조용히 감춘다 */
+      if (raw.indexOf('알 수 없는 요청') >= 0) {
+        if (state.authed && state.pin) {
+          holder.innerHTML = '<p class="hint" style="margin:0;color:#8a5a00;">서버(Apps Script)를 새 코드로 다시 배포하면 이곳에 제출 내역과 삭제 버튼이 나옵니다.</p>';
+        } else {
+          box.innerHTML = '';
+        }
+        return;
       }
-      holder.innerHTML = '<p class="hint" style="margin:0;color:#b3261e;">' + esc(msg) + '</p>';
+      holder.innerHTML = '<p class="hint" style="margin:0;color:#b3261e;">' + esc(errMsg(e)) + '</p>';
     });
   }
 
