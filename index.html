@@ -224,7 +224,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         <div class="row" style="margin-top:12px;">
           <button class="btn green" id="btnExport">엑셀로 저장 (.xlsx)</button>
           <button class="btn" id="btnCopyLink2">입력 링크 복사</button>
-          <button class="btn" id="btnEditPeriod2">기간 수정</button>
+          <button class="btn" id="btnEditPeriod2">제목·기간 수정</button>
         </div>
       </div>
       <div class="card">
@@ -803,6 +803,11 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     return best;
   }
 
+  /* 확장자를 뺀 파일 이름 — 제목 행이 없는 양식에서 제목 대신 쓴다 */
+  function baseName(name) {
+    return String(name || '').replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim();
+  }
+
   /* =========================================================
    *  엑셀 쓰기 (원본 서식 유지)
    * =======================================================*/
@@ -1039,7 +1044,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
         '<div class="row">' +
         '<button class="btn sm primary" data-act="subs">현황 · 엑셀 저장</button>' +
         '<button class="btn sm" data-act="link">링크 복사</button>' +
-        '<button class="btn sm" data-act="edit">기간 수정</button>' +
+        '<button class="btn sm" data-act="edit">제목·기간 수정</button>' +
         '<button class="btn sm danger" data-act="del">삭제</button>' +
         '</div></div>';
     }).join('');
@@ -1173,37 +1178,44 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
   }
 
   /* =========================================================
-   *  관리자 — 기간 수정
+   *  관리자 — 제목·기간 수정
    * =======================================================*/
   function editPeriod(form) {
-    var body = '<div class="field"><label>시작 일시</label><input class="input" id="mStart" type="datetime-local" value="' + esc(toLocalInput(form.startMs || Date.now())) + '"></div>' +
+    var body = '<div class="field"><label>취합 제목</label><input class="input" id="mTitle" type="text" value="' + esc(form.title || '') + '"></div>' +
+      '<div class="field"><label>시작 일시</label><input class="input" id="mStart" type="datetime-local" value="' + esc(toLocalInput(form.startMs || Date.now())) + '"></div>' +
       '<div class="field"><label>마감 일시</label><input class="input" id="mEnd" type="datetime-local" value="' + esc(toLocalInput(form.endMs || (Date.now() + 7 * 864e5))) + '"></div>' +
-      '<p class="hint" style="margin:0">마감 일시를 지금으로 두고 <b>지금 마감</b>을 누르면 바로 닫힙니다.</p>';
+      '<p class="hint" style="margin:0">제목은 엑셀 저장 파일 이름에도 쓰입니다. 마감 일시를 지금으로 두고 <b>지금 마감</b>을 누르면 바로 닫힙니다.</p>';
+    function modalTitle() {
+      var v = $('#mTitle') ? $('#mTitle').value.trim() : '';
+      return v || form.title || '';
+    }
     openModal({
-      title: '취합 기간 수정',
+      title: '취합 제목·기간 수정',
       body: body,
       actions: [
         { label: '취소' },
         {
           label: '지금 마감', onClick: function () {
             var nowMs = Date.now();
-            savePeriod(form, form.startMs || nowMs - 60000, nowMs - 1000, true);
+            savePeriod(form, form.startMs || nowMs - 60000, nowMs - 1000, true, modalTitle());
           }
         },
         {
           label: '저장', cls: 'primary', onClick: function () {
+            var t = $('#mTitle').value.trim();
             var s = fromLocalInput($('#mStart').value);
             var e2 = fromLocalInput($('#mEnd').value);
+            if (!t) { toast('취합 제목을 넣어 주세요.', true); $('#mTitle').focus(); return false; }
             if (!s || !e2) { toast('시작·마감 일시를 모두 넣어 주세요.', true); return false; }
             if (e2 <= s) { toast('마감 일시가 시작보다 빨라요.', true); return false; }
-            savePeriod(form, s, e2, false);
+            savePeriod(form, s, e2, false, t);
           }
         }
       ]
     });
   }
 
-  function savePeriod(form, startMs, endMs, closeNow) {
+  function savePeriod(form, startMs, endMs, closeNow, title) {
     var patch = {
       startAt: toLocalInput(startMs),
       endAt: toLocalInput(endMs),
@@ -1211,6 +1223,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
       endMs: endMs,
       closed: !!closeNow
     };
+    var t = String(title === undefined || title === null ? '' : title).trim();
+    if (t) patch.title = t;
     var p = isServerMode()
       ? apiPost({ action: 'adminUpdate', pin: state.pin, formId: form.id, patch: patch })
       : Promise.resolve().then(function () {
@@ -1282,6 +1296,8 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
           sheetIndex: 0,
           manual: false
         };
+        /* 새 파일을 올리면 제목·기간도 새 양식 기준으로 다시 잡는다 */
+        $('#inpTitle').value = '';
         applyDetect();
         $('#parseInfo').innerHTML = '<p class="hint" style="margin-top:10px;color:var(--green);font-weight:800;">✅ ' +
           esc(file.name) + ' · 시트 ' + parsed.sheets.length + '개를 읽었습니다.</p>';
@@ -1314,7 +1330,7 @@ code.sm{font-size:12px;background:#f2f5f9;border-radius:6px;padding:2px 5px;word
     $('#inpHeaderRow').value = headerRow;
     $('#inpDataRow').value = dataStartRow;
     $('#inpExRows').value = exampleRows;
-    if (!$('#inpTitle').value) $('#inpTitle').value = titleFromRows(sh.rows, headerRow);
+    if (!$('#inpTitle').value) $('#inpTitle').value = titleFromRows(sh.rows, headerRow) || baseName(p.fileName);
     if (!$('#inpStart').value) $('#inpStart').value = toLocalInput(Date.now());
     if (!$('#inpEnd').value) $('#inpEnd').value = toLocalInput(Date.now() + 7 * 864e5);
 
